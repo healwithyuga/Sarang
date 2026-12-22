@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFFDF8">
+<title>Sarang</title>
+<meta name="description" content="A calm self-help app for hard moments. Pick the animal that matches how you feel and take three small steps.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sarang">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: gentle, warm, grown-up; short kind sentences, never clinical or childish.
+IDEA: a sheltered clearing under a rainforest canopy where local animals rest.
+PICTURE: the illustrated animals themselves, on soft coloured cards; one big animal per screen.
+COLOUR and TYPE: warm cream ground, deep bark ink, leaf green accent, each animal's own pastel; Nunito, rounded and friendly.
+LAYOUT: one calm phone column (max 460px), sticky help bar at the foot, two-column animal grid.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#FFFDF8,#1B1A17);--card:light-dark(#FFFFFF,#262420);--soft:light-dark(#F5F0E6,#2E2B26);
+--ink:light-dark(#2C2A26,#F1EDE4);--muted:light-dark(#6B655B,#B8B1A4);--line:light-dark(#E7E0D2,#3A3630);
+--leaf:light-dark(#2F7049,#7CC79A);--leafbg:light-dark(#E1F5EE,#1F3A2C);--warn:light-dark(#A32D2D,#F09595);--warnbg:light-dark(#FCEBEB,#3A2020)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Nunito,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:460px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:8px;padding:14px 18px 6px}
+.brand{display:flex;align-items:center;gap:8px;font-weight:800;font-size:20px;color:var(--leaf);text-decoration:none;margin-right:auto}
+.brand svg{width:28px;height:28px}
+.icon-btn{width:44px;height:44px;border-radius:12px;border:0;background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--muted)}
+.icon-btn:hover{background:var(--soft)}
+.icon-btn svg{width:22px;height:22px}
+main{flex:1;padding:6px 18px 120px}
+h1{font-size:26px;line-height:1.15;margin:8px 0 4px;font-weight:800;text-wrap:balance}
+h2{font-size:18px;margin:22px 0 8px;font-weight:800}
+.lead{color:var(--muted);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.animal{border:0;border-radius:18px;padding:8px 8px 12px;text-align:center;cursor:pointer;transition:transform .15s;background:var(--c);color:var(--i)}
+.animal:hover{transform:translateY(-2px)}
+.animal:focus-visible,.btn:focus-visible,.opt:focus-visible,.icon-btn:focus-visible,.row:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.animal svg{width:100%;height:76px;display:block}
+.animal b{display:block;font-size:15px;margin-top:2px}
+.animal span{font-size:13px;opacity:.9}
+.label{font-size:13px;color:var(--muted);margin:18px 0 8px}
+.linkrow{display:block;text-align:center;margin:18px 0 0;color:var(--leaf);font-weight:700;background:none;border:0;width:100%;padding:12px;cursor:pointer;font-size:16px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 18px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-weight:700;text-decoration:none;color:var(--ink);width:100%;font-size:16px}
+.btn.primary{background:var(--leaf);border-color:var(--leaf);color:light-dark(#fff,#10241A)}
+.btn.warn{background:var(--warnbg);border-color:transparent;color:var(--warn)}
+.btns{display:flex;gap:10px;margin-top:16px}
+.stack>*+*{margin-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.hero{width:170px;height:170px;border-radius:50%;margin:8px auto 12px;display:grid;place-items:center;background:var(--c)}
+.hero svg{width:140px}
+.center{text-align:center}
+.says{font-size:17px;max-width:34ch;margin:0 auto 18px}
+.note{background:var(--warnbg);color:var(--warn);border-radius:14px;padding:12px 14px;font-size:15px;margin:0 0 14px}
+.progress{display:flex;gap:6px;justify-content:center;margin:6px 0 18px}
+.progress i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.progress i.on{background:var(--leaf)}
+.step{font-size:19px;line-height:1.5;min-height:110px}
+.opt{display:block;width:100%;text-align:left;padding:13px 14px;margin-top:8px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);cursor:pointer;font-size:16px}
+.opt[aria-pressed=true]{border-color:var(--leaf);background:var(--leafbg)}
+textarea{width:100%;min-height:110px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);padding:12px;font-size:16px;margin-top:10px;resize:vertical}
+.small{font-size:13px;color:var(--muted)}
+.breath{height:200px;display:grid;place-items:center}
+.ball{width:110px;height:110px;border-radius:50%;background:#F5C4B3;border:3px solid #D85A30;display:grid;place-items:center;color:#712B13;font-weight:700;transition:transform 4s ease-in-out}
+.timer{font-size:44px;font-weight:800;text-align:center;margin:14px 0;font-variant-numeric:tabular-nums}
+.row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:inherit;text-decoration:none;width:100%;text-align:left;cursor:pointer;font-size:16px}
+.row+.row{margin-top:8px}
+.row .num{margin-left:auto;padding-left:6px;font-weight:800;white-space:nowrap;color:var(--leaf)}
+.row small{display:block;color:var(--muted);font-size:13px}
+.mini{width:44px;height:36px;flex:none;border-radius:10px;background:var(--c);display:grid;place-items:center}
+.mini svg{width:40px}
+.yuga{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.avatar{width:52px;height:52px;border-radius:50%;background:var(--leafbg);display:grid;place-items:center;flex:none}
+.avatar svg{width:30px}
+.helpbar{position:fixed;left:0;right:0;bottom:0;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-top:1px solid var(--line);padding:10px 18px calc(10px + env(safe-area-inset-bottom))}
+.helpbar div{max-width:424px;margin:0 auto;display:flex;gap:8px}
+.helpbar .btn{min-height:44px;font-size:15px}
+.overlay{position:fixed;inset:0;background:rgba(20,18,14,.55);display:grid;place-items:center;padding:18px;z-index:5}
+.overlay .card{max-width:400px}
+select,input[type=time]{min-height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);padding:6px 10px;font-size:16px}
+.rem{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) 40px;gap:6px;align-items:center;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.rem select[data-k=animal]{grid-column:1/-1}
+.rem select,.rem input{width:100%}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pill{border:1.5px solid var(--line);border-radius:999px;padding:6px 12px;background:var(--card);cursor:pointer;font-size:14px}
+.pill[aria-pressed=true]{border-color:var(--leaf);background:var(--leafbg)}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:6}
+.back{background:none;border:0;color:var(--muted);cursor:pointer;padding:8px 0;font-size:15px;min-height:44px}
+@media(prefers-reduced-motion:reduce){.ball{transition:none}.animal{transition:none}}
+@media(max-width:380px){.helpbar .btn{font-size:14px;padding:8px 10px}}
+
+.chip{max-width:424px;margin:0 auto 8px;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--leaf);font-weight:700}
+.chip span{margin-right:auto}
+.chip button{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 12px;cursor:pointer;font-size:14px;min-height:36px}
+.row[aria-pressed=true]{border-color:var(--leaf);background:var(--leafbg)}
+input[type=range]{accent-color:var(--leaf);height:32px}
+.list{margin:0;padding:16px 16px 16px 34px}.list li+li{margin-top:8px}
+.crisis{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-radius:16px;padding:14px;background:var(--warnbg);color:var(--warn);font-weight:700;cursor:pointer;font-size:16px;margin:4px 0 14px}
+.crisis span{margin-left:auto;white-space:nowrap}
+.crisis:focus-visible{outline:3px solid var(--leaf);outline-offset:2px}
+.prose p,.prose li{font-size:15px}.prose .list{padding-left:20px}
+.card+.card{margin-top:12px}
+.scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:4px}
+.scale .pill{padding:0;min-height:44px;font-size:15px;font-weight:700;border-radius:10px}
+.buddy{display:flex;gap:10px;align-items:center;margin:0 0 10px}
+.buddy p{margin:0;background:var(--soft);border-radius:14px;padding:10px 12px;font-size:15px}
+.stage{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--leaf)}
+.memo{border-color:var(--leaf)}
+
+</style>
+</head>
+<body>
+<div class="app">
+<header></header>
+<main id="main"></main>
+</div>
+<nav class="helpbar" id="helpbar" aria-label="Help"></nav>
+<script>
+(function (root) {
+  const DAYS = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA'];
+  const pad = n => String(n).padStart(2, '0');
+
+  function whatsappLink(phoneIntl, msg) {
+    return 'https://wa.me/' + String(phoneIntl).replace(/[^0-9]/g, '') + '?text=' + encodeURIComponent(msg);
+  }
+
+  function nextStart(r, now) {
+    const [h, m] = String(r.time || '09:00').split(':').map(Number);
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate(), h, m, 0);
+    if (r.day !== 'daily') {
+      const target = DAYS.indexOf(r.day);
+      while (d.getDay() !== target) d.setDate(d.getDate() + 1);
+    }
+    if (d <= now) d.setDate(d.getDate() + (r.day === 'daily' ? 1 : 7));
+    return d;
+  }
+  const stamp = d => d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + 'T' + pad(d.getHours()) + pad(d.getMinutes()) + '00';
+  const rule = r => r.day === 'daily' ? 'RRULE:FREQ=DAILY' : 'RRULE:FREQ=WEEKLY;BYDAY=' + r.day;
+  const title = r => r.animal + ': take a minute?';
+
+  function buildIcs(reminders, url, now) {
+    now = now || new Date();
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Sarang//EN', 'CALSCALE:GREGORIAN'];
+    reminders.forEach((r, i) => {
+      const s = nextStart(r, now);
+      const e = new Date(s.getTime() + 10 * 60000);
+      lines.push('BEGIN:VEVENT', 'UID:teduh-' + now.getTime() + '-' + i + '@teduh', 'DTSTAMP:' + stamp(now),
+        'DTSTART:' + stamp(s), 'DTEND:' + stamp(e), rule(r), 'SUMMARY:' + title(r),
+        'DESCRIPTION:Open Sarang: ' + url, 'URL:' + url,
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + title(r), 'TRIGGER:PT0M', 'END:VALARM', 'END:VEVENT');
+    });
+    lines.push('END:VCALENDAR');
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function gcalLink(r, url, now) {
+    const s = nextStart(r, now || new Date());
+    const e = new Date(s.getTime() + 10 * 60000);
+    let tz = 'Asia/Kuala_Lumpur';
+    try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || tz; } catch (x) {}
+    return 'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+      '&text=' + encodeURIComponent(title(r)) +
+      '&dates=' + stamp(s) + '/' + stamp(e) +
+      '&ctz=' + encodeURIComponent(tz) +
+      '&recur=' + encodeURIComponent(rule(r)) +
+      '&details=' + encodeURIComponent('Open Sarang: ' + url);
+  }
+
+  function validateReminders(list) {
+    if (list.length > 3) return { ok: false, error: 'You can set up to 3 tricky times.' };
+    const days = list.map(r => r.day);
+    if (days.includes('daily') && list.length > 1) return { ok: false, error: 'An "every day" reminder already covers each day. Keep one reminder a day at most.' };
+    if (new Set(days).size !== days.length) return { ok: false, error: 'Pick a different day for each tricky time. One reminder a day at most.' };
+    return { ok: true };
+  }
+
+  function makeStore(storage) {
+    const P = 'teduh.';
+    return {
+      get(k, fallback) {
+        try { const v = storage.getItem(P + k); return v == null ? fallback : JSON.parse(v); } catch (e) { return fallback; }
+      },
+      set(k, v) { try { storage.setItem(P + k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+      clearAll() {
+        try {
+          const keys = [];
+          for (let i = 0; i < storage.length; i++) { const k = storage.key(i); if (k && k.indexOf(P) === 0) keys.push(k); }
+          keys.forEach(k => storage.removeItem(k));
+        } catch (e) {}
+      }
+    };
+  }
+
+  const api = { whatsappLink, buildIcs, gcalLink, validateReminders, makeStore, DAYS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TeduhLib = api;
+})(this);
+
+</script>
+<script>
+(function (root) {
+  let ctx = null, master = null, verb = null, layers = {}, volume = 0.3;
+  const R = Math.random, pick = a => a[Math.floor(R() * a.length)];
+
+  function ensure() {
+    if (!ctx) {
+      const AC = root.AudioContext || root.webkitAudioContext; if (!AC) return false;
+      ctx = new AC(); master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+      // simple soft echo "space" shared by all layers
+      verb = ctx.createGain(); const d = ctx.createDelay(1), fb = ctx.createGain(), lp = ctx.createBiquadFilter(), wet = ctx.createGain();
+      d.delayTime.value = 0.33; fb.gain.value = 0.45; lp.type = 'lowpass'; lp.frequency.value = 2200; wet.gain.value = 0.55;
+      verb.connect(d); d.connect(lp); lp.connect(fb); fb.connect(d); lp.connect(wet); wet.connect(master);
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return true;
+  }
+
+  function make(id) {
+    const out = ctx.createGain(); out.gain.value = 0; out.connect(master);
+    const send = ctx.createGain(); send.gain.value = 0.5; out.connect(send); send.connect(verb);
+    const timers = [], live = new Set();
+    const every = (fn, min, max) => { const loop = () => { try { fn(); } catch (e) {} timers.push(setTimeout(loop, min + R() * (max - min))); }; timers.push(setTimeout(loop, R() * min)); };
+    const tone = (type, f0, f1, start, attack, dur, peak, filter) => {
+      const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type;
+      o.frequency.setValueAtTime(f0, start); if (f1 !== f0) o.frequency.exponentialRampToValueAtTime(f1, start + Math.min(dur, 0.6));
+      g.gain.setValueAtTime(0.0001, start); g.gain.exponentialRampToValueAtTime(peak, start + attack); g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+      o.connect(g);
+      if (filter) { const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = filter; g.connect(f); f.connect(out); } else g.connect(out);
+      o.start(start); o.stop(start + dur + 0.05); live.add(o); o.onended = () => live.delete(o);
+    };
+    const now = () => ctx.currentTime + 0.02;
+    // nature, built from small sounds only (no hiss)
+    const drop = () => { const t = now(), f = 1800 + R() * 2600; tone('sine', f, f * 0.55, t, 0.004, 0.05 + R() * 0.04, 0.004 + R() * 0.006); };
+    const bigDrop = () => { const t = now(), f = 700 + R() * 500; tone('sine', f, f * 1.8, t, 0.005, 0.12, 0.012); };
+    const bird = () => { const t = now(), base = 1900 + R() * 2000, n = 2 + Math.floor(R() * 4); for (let k = 0; k < n; k++) tone('sine', base * (0.9 + R() * 0.3), base * (0.75 + R() * 0.6), t + k * 0.15, 0.02, 0.12, 0.012); };
+    const bubble = () => { const t = now(), f = 280 + R() * 520; tone('sine', f, f * (1.6 + R() * 0.8), t, 0.008, 0.06 + R() * 0.06, 0.006 + R() * 0.008); };
+    const cricket = () => { const t = now(), f = 4200 + R() * 500; for (let k = 0; k < 3; k++) tone('sine', f, f, t + k * 0.06, 0.005, 0.04, 0.005); };
+    const frog = () => { const t = now(); tone('triangle', 220, 130, t, 0.03, 0.2, 0.02, 900); tone('triangle', 210, 125, t + 0.28, 0.03, 0.2, 0.016, 900); };
+    // music
+    const PENTA = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
+    const CHORDS = [[130.81, 196.0, 246.94, 329.63], [110.0, 164.81, 196.0, 261.63], [87.31, 174.61, 220.0, 329.63], [98.0, 146.83, 196.0, 293.66]];
+    let ci = 0;
+    const pad = () => { const t = now(), ch = CHORDS[ci++ % CHORDS.length]; ch.forEach(f => { tone('sine', f, f, t, 3.5, 11, 0.012, 1400); tone('triangle', f * 1.003, f * 1.003, t, 4, 11, 0.004, 900); }); };
+    const chime = () => { const t = now(), f = pick(PENTA); tone('sine', f, f, t, 0.02, 3.5, 0.010); if (R() < 0.4) tone('sine', f * 2, f * 2, t, 0.02, 2.2, 0.003); };
+    const bowl = () => { const t = now(), f = pick([196, 220, 174.61]); [[1, 0.014], [2.76, 0.006], [5.4, 0.0025]].forEach(([m, a]) => { tone('sine', f * m, f * m, t, 0.03, 10, a); tone('sine', f * m + 1.5, f * m + 1.5, t, 0.03, 10, a * 0.7); }); };
+
+    if (id === 'rain') { every(drop, 45, 160); every(drop, 60, 220); every(bigDrop, 900, 2600); }
+    if (id === 'forest') { every(bird, 1400, 4500); every(bird, 3000, 8000); }
+    if (id === 'stream') { every(bubble, 50, 180); every(bubble, 90, 260); }
+    if (id === 'night') { every(cricket, 300, 900); every(frog, 3500, 9000); }
+    if (id === 'music') { pad(); timers.push(setInterval(pad, 9000)); every(chime, 1800, 4200); }
+    if (id === 'bowl') { bowl(); every(bowl, 9000, 14000); }
+    const LEVEL = { music: 3.5, bowl: 4.5, rain: 8, forest: 10, stream: 6, night: 9 };
+    out.gain.linearRampToValueAtTime(LEVEL[id] || 1, ctx.currentTime + 2);
+    return { out, timers, live };
+  }
+  function fadeMaster(to, sec) { const t = ctx.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.linearRampToValueAtTime(to, t + sec); }
+
+  const Ambience = {
+    supported() { return !!(root.AudioContext || root.webkitAudioContext); },
+    playing() { return Object.keys(layers); },
+    start(id) { if (layers[id] || !ensure()) return !!layers[id]; layers[id] = make(id); fadeMaster(volume, 1.5); return true; },
+    stopOne(id, sec) {
+      const L = layers[id]; if (!L) return; delete layers[id];
+      const t = ctx.currentTime, s = sec == null ? 1.5 : sec;
+      L.out.gain.cancelScheduledValues(t); L.out.gain.setValueAtTime(L.out.gain.value, t); L.out.gain.linearRampToValueAtTime(0, t + s);
+      L.timers.forEach(x => { clearTimeout(x); clearInterval(x); });
+      setTimeout(() => { L.live.forEach(o => { try { o.stop(); } catch (e) {} }); L.out.disconnect(); }, s * 1000 + 100);
+    },
+    stopAll(sec) { Object.keys(layers).forEach(k => Ambience.stopOne(k, sec)); },
+    setVolume(v) { volume = v; if (ctx && Object.keys(layers).length) fadeMaster(v, 0.3); },
+    getVolume() { return volume; },
+    duck(on) { if (ctx && Object.keys(layers).length) fadeMaster(on ? volume * 0.5 : volume, 0.8); }
+  };
+  root.TeduhAudio = Ambience;
+
+})(this);
+
+</script>
+<script>
+(function (root) {
+  const SVG = {
+    pangolin: '<svg viewBox="0 0 100 80" aria-hidden="true"><ellipse cx="52" cy="73" rx="30" ry="3.5" fill="#EBD9B8"/><path d="M74 52 q10 12 -4 19" fill="none" stroke="#A86F3E" stroke-width="7" stroke-linecap="round"/><circle cx="52" cy="44" r="26" fill="#A86F3E"/><path d="M38 28 q5 -6 10 0 q5 -6 10 0 q5 -6 10 0" fill="none" stroke="#7D4F28" stroke-width="2"/><path d="M30 38 q5 -6 10 0 q5 -6 10 0 q5 -6 10 0 q5 -6 10 0 q5 -6 10 0" fill="none" stroke="#7D4F28" stroke-width="2"/><path d="M28 48 q5 -6 10 0 q5 -6 10 0 q5 -6 10 0 q5 -6 10 0 q5 -6 10 0" fill="none" stroke="#7D4F28" stroke-width="2"/><path d="M36 58 q5 -6 10 0 q5 -6 10 0 q5 -6 10 0" fill="none" stroke="#7D4F28" stroke-width="2"/><ellipse cx="30" cy="61" rx="11" ry="7.5" fill="#D9A877"/><path d="M25 59 q3 2.2 6 0" fill="none" stroke="#5A3A1E" stroke-width="1.5" stroke-linecap="round"/><circle cx="20" cy="62" r="1.6" fill="#5A3A1E"/></svg>',
+    kancil: '<svg viewBox="0 0 100 80" aria-hidden="true"><ellipse cx="54" cy="73" rx="28" ry="3.5" fill="#F0D5CA"/><g stroke="#8A5A2E" stroke-width="3" stroke-linecap="round"><line x1="44" y1="56" x2="42" y2="72"/><line x1="50" y1="58" x2="50" y2="72"/><line x1="64" y1="58" x2="64" y2="72"/><line x1="70" y1="56" x2="72" y2="72"/></g><ellipse cx="57" cy="48" rx="22" ry="13" fill="#C4874A"/><ellipse cx="57" cy="54" rx="15" ry="5.5" fill="#EBC79A"/><ellipse cx="41" cy="42" rx="8" ry="9" fill="#C4874A"/><ellipse cx="34" cy="34" rx="10" ry="9" fill="#C4874A"/><ellipse cx="25" cy="38" rx="6.5" ry="4.5" fill="#D9A06A"/><circle cx="19.5" cy="37" r="1.7" fill="#3A2A1E"/><ellipse cx="41" cy="23" rx="3.5" ry="8" fill="#A86F3E" transform="rotate(22 41 23)"/><circle cx="33" cy="32" r="4.2" fill="#fff"/><circle cx="32.5" cy="32" r="2.4" fill="#2A1E14"/><circle cx="31.8" cy="31.2" r="0.8" fill="#fff"/><g stroke="#D85A30" stroke-width="2" stroke-linecap="round"><line x1="47" y1="14" x2="50" y2="8"/><line x1="53" y1="19" x2="59" y2="15"/><line x1="25" y1="18" x2="22" y2="12"/></g></svg>',
+    sunbear: '<svg viewBox="0 0 100 80" aria-hidden="true"><ellipse cx="52" cy="73" rx="34" ry="3.5" fill="#DEDBD0"/><ellipse cx="56" cy="56" rx="30" ry="15" fill="#3B302B"/><circle cx="19" cy="35" r="4.5" fill="#3B302B"/><circle cx="37" cy="34" r="4.5" fill="#3B302B"/><circle cx="28" cy="47" r="14" fill="#3B302B"/><path d="M40 52 q11 11 24 0 q-12 5 -24 0z" fill="#F2C26B"/><ellipse cx="24" cy="53" rx="7.5" ry="5" fill="#D9B48A"/><ellipse cx="20.5" cy="51" rx="2.6" ry="1.9" fill="#1E1814"/><path d="M21 44 q2.2 1.6 4.4 0 M30 44 q2.2 1.6 4.4 0" fill="none" stroke="#D9B48A" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="32" cy="67" rx="9" ry="4" fill="#2A221F"/><path d="M70 26 h6 l-6 6 h6 M81 15 h4 l-4 4 h4" fill="none" stroke="#888780" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+    monkey: '<svg viewBox="0 0 100 80" aria-hidden="true"><path d="M28 12 q5 -7 10 0 q5 7 10 0 q5 -7 10 0 q5 7 10 0 q5 -7 10 0" fill="none" stroke="#7F77DD" stroke-width="2" stroke-linecap="round"/><circle cx="24" cy="21" r="2" fill="#AFA9EC"/><circle cx="78" cy="21" r="2" fill="#AFA9EC"/><ellipse cx="50" cy="73" rx="16" ry="3" fill="#DCD9F7"/><ellipse cx="50" cy="68" rx="13" ry="6" fill="#8A5A34"/><circle cx="29" cy="45" r="6.5" fill="#8A5A34"/><circle cx="71" cy="45" r="6.5" fill="#8A5A34"/><circle cx="29" cy="45" r="3.2" fill="#E5B98C"/><circle cx="71" cy="45" r="3.2" fill="#E5B98C"/><circle cx="50" cy="45" r="20" fill="#8A5A34"/><circle cx="44" cy="41" r="6.5" fill="#E5B98C"/><circle cx="56" cy="41" r="6.5" fill="#E5B98C"/><ellipse cx="50" cy="50" rx="14" ry="11" fill="#E5B98C"/><circle cx="44.5" cy="40" r="2.3" fill="#2A1E14"/><circle cx="55.5" cy="40" r="2.3" fill="#2A1E14"/><circle cx="44" cy="39.2" r="0.7" fill="#fff"/><circle cx="55" cy="39.2" r="0.7" fill="#fff"/><path d="M46 55 q4 -1.5 8 0" fill="none" stroke="#6A4226" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    hornbill: '<svg viewBox="0 0 100 80" aria-hidden="true"><path d="M12 68 L88 63" stroke="#7A5230" stroke-width="4.5" stroke-linecap="round"/><path d="M76 64 q6 -8 12 -6" fill="none" stroke="#7A5230" stroke-width="2.5" stroke-linecap="round"/><path d="M60 58 L72 78 L60 76 Z" fill="#2B2B2E"/><path d="M66 70 L72 78 L64 77 Z" fill="#F4F1EA"/><ellipse cx="56" cy="46" rx="15" ry="18" fill="#2B2B2E"/><ellipse cx="59" cy="52" rx="8" ry="11" fill="#F4F1EA"/><circle cx="48" cy="26" r="9.5" fill="#2B2B2E"/><path d="M41 25 Q27 26 17 37 Q30 33 41 30 Z" fill="#F2B33D"/><path d="M42 20 Q30 15 21 26 Q32 21 42 24 Z" fill="#E0662E"/><circle cx="49.5" cy="24" r="2.6" fill="#F7C1C1"/><circle cx="49.5" cy="24" r="1.3" fill="#1E1814"/><g stroke="#E0662E" stroke-width="2" stroke-linecap="round"><line x1="52" y1="63" x2="51" y2="67"/><line x1="58" y1="63" x2="58" y2="66"/></g></svg>',
+    crab: '<svg viewBox="0 0 100 80" aria-hidden="true"><ellipse cx="50" cy="73" rx="28" ry="3.5" fill="#F3D3DF"/><g stroke="#C9452A" stroke-width="3" stroke-linecap="round"><line x1="34" y1="52" x2="20" y2="60"/><line x1="34" y1="57" x2="22" y2="68"/><line x1="37" y1="61" x2="29" y2="72"/><line x1="66" y1="52" x2="80" y2="60"/><line x1="66" y1="57" x2="78" y2="68"/><line x1="63" y1="61" x2="71" y2="72"/><line x1="36" y1="46" x2="26" y2="34"/><line x1="64" y1="46" x2="74" y2="34"/><line x1="45" y1="42" x2="44" y2="31"/><line x1="55" y1="42" x2="56" y2="31"/></g><ellipse cx="22" cy="28" rx="8" ry="6" fill="#E05A3A" transform="rotate(-30 22 28)"/><ellipse cx="78" cy="28" rx="8" ry="6" fill="#E05A3A" transform="rotate(30 78 28)"/><path d="M17 23 L23 28 M83 23 L77 28" stroke="#9C2F1A" stroke-width="2" stroke-linecap="round"/><ellipse cx="50" cy="52" rx="20" ry="13" fill="#E05A3A"/><circle cx="44" cy="30" r="3.5" fill="#fff"/><circle cx="56" cy="30" r="3.5" fill="#fff"/><circle cx="44.5" cy="31" r="1.8" fill="#2A1E14"/><circle cx="55.5" cy="31" r="1.8" fill="#2A1E14"/><path d="M39.5 24.5 l7 2.5 M60.5 24.5 l-7 2.5" stroke="#712B13" stroke-width="1.8" stroke-linecap="round"/><path d="M45 57 q5 -3 10 0" fill="none" stroke="#9C2F1A" stroke-width="1.8" stroke-linecap="round"/></svg>',
+    elephant: '<svg viewBox="0 0 100 80" aria-hidden="true"><ellipse cx="54" cy="74" rx="32" ry="3.5" fill="#F3D6D6"/><g fill="#8E8B86"><rect x="40" y="54" width="8" height="18" rx="3"/><rect x="52" y="56" width="8" height="16" rx="3"/><rect x="66" y="56" width="8" height="16" rx="3"/><rect x="76" y="54" width="8" height="18" rx="3"/></g><ellipse cx="62" cy="48" rx="25" ry="15" fill="#8E8B86"/><rect x="50" y="24" width="24" height="10" rx="2" fill="#BA7517"/><rect x="54" y="15" width="18" height="10" rx="2" fill="#EF9F27"/><rect x="57" y="7" width="12" height="9" rx="2" fill="#D85A30"/><path d="M26 46 q-6 10 -3 20 q2 4 5 1" fill="none" stroke="#8E8B86" stroke-width="6" stroke-linecap="round"/><circle cx="34" cy="40" r="13" fill="#8E8B86"/><ellipse cx="44" cy="42" rx="8" ry="11" fill="#A9A6A0"/><path d="M28 50 q-3 4 -6 4" fill="none" stroke="#F4F1EA" stroke-width="2.5" stroke-linecap="round"/><circle cx="30" cy="37" r="1.9" fill="#2A1E14"/><path d="M26 32 l5 1.5" stroke="#444441" stroke-width="1.6" stroke-linecap="round"/><path d="M22 28 q-2 3 0 5" fill="none" stroke="#85B7EB" stroke-width="1.6" stroke-linecap="round"/></svg>',
+    orangutan: '<svg viewBox="0 0 100 80" aria-hidden="true"><g stroke="#85B7EB" stroke-width="1.6" stroke-linecap="round"><line x1="14" y1="30" x2="12" y2="36"/><line x1="24" y1="40" x2="22" y2="46"/><line x1="86" y1="30" x2="84" y2="36"/><line x1="80" y1="44" x2="78" y2="50"/></g><ellipse cx="50" cy="74" rx="26" ry="3.5" fill="#F2DDC6"/><path d="M62 38 L52 12" stroke="#3B6D11" stroke-width="2" stroke-linecap="round"/><path d="M18 22 Q50 -2 84 18 Q50 12 18 22Z" fill="#5BAA76"/><path d="M22 21 Q50 4 80 17" fill="none" stroke="#3E8E5E" stroke-width="1"/><ellipse cx="50" cy="60" rx="21" ry="14" fill="#C0622C"/><path d="M62 56 q8 -8 0 -18" fill="none" stroke="#C0622C" stroke-width="6" stroke-linecap="round"/><circle cx="47" cy="40" r="13" fill="#C0622C"/><ellipse cx="47" cy="43" rx="9.5" ry="8.5" fill="#E8B48A"/><path d="M40 37 l5 -2 M54 37 l-5 -2" stroke="#6A3410" stroke-width="1.6" stroke-linecap="round"/><circle cx="43.5" cy="40" r="1.8" fill="#2A1E14"/><circle cx="50.5" cy="40" r="1.8" fill="#2A1E14"/><path d="M42 44 q-1 3 0 4 q1 -1 0 -4z" fill="#85B7EB"/><path d="M44 49 q3 -2 6 0" fill="none" stroke="#6A3410" stroke-width="1.6" stroke-linecap="round"/><ellipse cx="38" cy="70" rx="7" ry="3.5" fill="#A8521F"/><ellipse cx="60" cy="70" rx="7" ry="3.5" fill="#A8521F"/></svg>',
+    turtle: '<svg viewBox="0 0 100 80" aria-hidden="true"><ellipse cx="52" cy="73" rx="34" ry="3.5" fill="#C9EBDD"/><ellipse cx="34" cy="65" rx="6.5" ry="4.5" fill="#7FB36A"/><ellipse cx="68" cy="65" rx="6.5" ry="4.5" fill="#7FB36A"/><path d="M22 60 l-6 3 l7 1z" fill="#7FB36A"/><circle cx="82" cy="52" r="8.5" fill="#8CC27A"/><circle cx="84.5" cy="50" r="1.6" fill="#1E1814"/><path d="M81 55.5 q3 2 6 0" fill="none" stroke="#3B6D11" stroke-width="1.5" stroke-linecap="round"/><path d="M24 60 Q26 28 52 28 Q78 28 78 60 Z" fill="#3E8E5E"/><polygon points="45,37 59,37 64,46 59,55 45,55 40,46" fill="#5BAA76"/><circle cx="32" cy="51" r="5" fill="#5BAA76"/><circle cx="72" cy="51" r="5" fill="#5BAA76"/><rect x="22" y="58" width="58" height="5" rx="2.5" fill="#2F7049"/></svg>',
+    firefly: '<svg viewBox="0 0 100 80" aria-hidden="true"><circle cx="22" cy="20" r="5" fill="#FAEEA5"/><circle cx="22" cy="20" r="2" fill="#EFC42F"/><circle cx="82" cy="16" r="4.5" fill="#FAEEA5"/><circle cx="82" cy="16" r="1.8" fill="#EFC42F"/><circle cx="84" cy="66" r="4" fill="#FAEEA5"/><circle cx="84" cy="66" r="1.6" fill="#EFC42F"/><circle cx="16" cy="62" r="3.5" fill="#FAEEA5"/><circle cx="16" cy="62" r="1.4" fill="#EFC42F"/><circle cx="60" cy="50" r="18" fill="#FAEEA5"/><circle cx="60" cy="50" r="11" fill="#F7DC6F"/><ellipse cx="48" cy="34" rx="10" ry="5" fill="#fff" stroke="#B4B2A9" stroke-width="0.8" transform="rotate(-25 48 34)"/><ellipse cx="54" cy="31" rx="9" ry="4.5" fill="#fff" stroke="#B4B2A9" stroke-width="0.8" transform="rotate(-50 54 31)"/><ellipse cx="60" cy="50" rx="7" ry="6" fill="#EFC42F"/><ellipse cx="49" cy="44" rx="6.5" ry="5.5" fill="#3A3A3A"/><circle cx="41" cy="40" r="4.5" fill="#3A3A3A"/><path d="M39 36 q-3 -6 -8 -7 M41 36 q0 -7 -3 -10" fill="none" stroke="#3A3A3A" stroke-width="1.2" stroke-linecap="round"/><circle cx="39.5" cy="39.5" r="1" fill="#fff"/></svg>'
+  };
+
+  const WORDS = {
+    pangolin: ['Scared', 'Overwhelmed', 'Ashamed', 'Want to be alone', 'Unsafe', 'Exhausted'],
+    kancil: ['Anxious', 'Panicky', 'Nervous', 'Restless', 'Worried', 'Tense'],
+    sunbear: ['Tired', 'Flat', 'Unmotivated', 'Numb', 'Heavy', 'Stuck'],
+    monkey: ['Worried', 'Overthinking', 'Confused', 'Restless', "Can't switch off", 'Unsure'],
+    hornbill: ['Lonely', 'Left out', 'Homesick', 'Unseen', 'Missing someone', 'Disconnected'],
+    crab: ['Angry', 'Irritated', 'Hurt', 'Frustrated', 'Treated unfairly', 'Jealous'],
+    elephant: ['Overwhelmed', 'Stressed', 'Pressured', 'Behind', 'Responsible for too much', 'Drained'],
+    orangutan: ['Sad', 'Hurt', 'Disappointed', 'Grieving', 'Lonely', 'Like crying'],
+    turtle: ['Calm', 'Okay', 'Settled', 'Grateful', 'Content', 'Steady'],
+    firefly: ['Hopeful', 'Proud', 'Lighter', 'Grateful', 'Excited', 'Relieved']
+  };
+
+  const ANIMALS = [
+    { id: 'pangolin', name: 'Pangolin', feeling: 'Want to hide', says: 'Curling up is how a pangolin stays safe. You are allowed to rest. When you are ready, we can find one small step out.', bg: '#FAEEDA', ink: '#633806', sub: '#854F0B', toolId: 'small-step', alt: ['grounding'] },
+    { id: 'kancil', name: 'Kancil', feeling: 'On edge, jumpy', says: "The kancil's heart races to keep it safe. Your body is doing the same. Let's tell it you're okay.", bg: '#FAECE7', ink: '#712B13', sub: '#993C1D', toolId: 'slow-breath', alt: ['shake-out', 'grounding'] },
+    { id: 'sunbear', name: 'Sun bear', feeling: 'Heavy, tired', says: 'Low energy is real, not laziness. When everything feels heavy, we start very, very small.', bg: '#F1EFE8', ink: '#444441', sub: '#5F5E5A', toolId: 'two-minute' },
+    { id: 'monkey', name: 'Monkey', feeling: "Mind won't stop", says: "Thoughts can jump like a monkey from branch to branch. You don't have to catch every one.", bg: '#EEEDFE', ink: '#3C3489', sub: '#534AB7', toolId: 'park-worries', alt: ['grounding'] },
+    { id: 'hornbill', name: 'Hornbill', feeling: 'Lonely', says: 'Feeling lonely is a signal that you need people, the way hunger tells you that you need food. It is not a weakness.', bg: '#E6F1FB', ink: '#0C447C', sub: '#185FA5', toolId: 'reach-out' },
+    { id: 'crab', name: 'Crab', feeling: 'Prickly, snappy', says: 'A crab lifts its claws when something feels threatening. Anger often protects something softer underneath.', bg: '#FBEAF0', ink: '#72243E', sub: '#993556', toolId: 'stop', alt: ['shake-out'] },
+    { id: 'elephant', name: 'Elephant', feeling: 'Too much to carry', says: 'Even an elephant cannot carry everything at once. Let us put the load down and look at it piece by piece.', bg: '#FCEBEB', ink: '#791F1F', sub: '#A32D2D', toolId: 'unload', alt: ['grounding'] },
+    { id: 'orangutan', name: 'Orangutan', feeling: 'Sad, need comfort', says: 'Sadness is not a mistake. It shows that something matters to you. Right now, it asks for care, not fixing.', bg: '#FDF1E4', ink: '#6A3410', sub: '#8A4516', toolId: 'kind-friend' },
+    { id: 'turtle', name: 'Turtle', feeling: 'Steady today', says: 'Steady days matter too. Noticing what helps you now makes it easier to find your way back on harder days.', bg: '#E1F5EE', ink: '#085041', sub: '#0F6E56', toolId: 'what-helps', light: true },
+    { id: 'firefly', name: 'Firefly', feeling: 'A little hopeful', says: 'A kelip-kelip is small, but it still lights up the dark. Small good moments count.', bg: '#EAF3DE', ink: '#27500A', sub: '#3B6D11', toolId: 'savour', light: true }
+  ].map(a => Object.assign(a, { svg: SVG[a.id], words: WORDS[a.id] }));
+
+  const TOOLS = {
+    'small-step': { id: 'small-step', title: 'One small step out', minutes: 3, why: 'You took one small step instead of facing everything at once. Small actions can lift your mood a little and make the next step easier.', steps: [
+      { type: 'text', text: 'It makes sense to want to curl up. Hiding is how we protect ourselves when things feel like too much.' },
+      { type: 'text', text: 'Put one hand on your chest or your arm. Say quietly to yourself: "This is hard right now. I am allowed to go slowly."' },
+      { type: 'text', text: 'Look around you. Find three things you can see. Name them in your head.' },
+      { type: 'choice', text: 'Now pick one tiny step. Not the whole day. Just one thing.', options: ['Drink a glass of water', 'Open a window or step outside', 'Wash your face', 'Stretch for 30 seconds', 'Send one message to someone'] },
+      { type: 'text', text: 'Do it now if you can, then come back. One small step is still a step.' }
+    ] },
+    'slow-breath': { id: 'slow-breath', title: 'Slow breathing', minutes: 2, why: "A long, slow breath out tells your body it is safe. It switches on the body's calming system, so your heart rate can settle.", steps: [
+      { type: 'text', text: 'Your body thinks there is danger. A long, slow breath out is one of the quickest ways to tell it you are safe.' },
+      { type: 'breath', cycles: 6, inSec: 4, outSec: 6, text: 'Breathe in through your nose for 4. Breathe out slowly for 6. Follow the circle.' },
+      { type: 'text', text: 'Press your feet gently into the floor. Notice what is holding you up.' },
+      { type: 'choice', text: 'Ask yourself: is this real danger, or strong discomfort?', options: ['Discomfort. It is hard, but I can get through it.', 'I might be in real danger.'], dangerIndex: 1 }
+    ] },
+    'two-minute': { id: 'two-minute', title: 'The two-minute start', minutes: 3, why: 'Starting is often the hardest part. Doing a tiny task first can bring a little energy back, even before you feel ready.', steps: [
+      { type: 'text', text: 'When energy is low, every task feels huge. So we will make it tiny. Just two minutes.' },
+      { type: 'choice', text: 'Pick one thing to do for two minutes.', options: ['Sit up and drink some water', 'Open the curtains', 'Play one song you like', 'Tidy one small thing', 'Step outside for fresh air', 'Eat a small snack'] },
+      { type: 'timer', seconds: 120, text: 'Start the timer and do only that. You can stop when it ends.' },
+      { type: 'text', text: 'You did something. That counts, even if you still feel heavy. Being gentle with yourself is part of getting stronger.' }
+    ] },
+    'park-worries': { id: 'park-worries', title: 'Park your worries', minutes: 4, why: "Writing worries down and saving them for later helps your mind stop going round in circles. You don't have to hold everything in your head.", steps: [
+      { type: 'text', text: "Let's give your busy thoughts somewhere to sit, so they don't have to keep jumping around." },
+      { type: 'input', text: "Write down what is on your mind. A few words for each worry is enough.", placeholder: 'Exam on Monday, what my parents said, money...' },
+      { type: 'text', text: 'Look at each worry and ask: can I do something about this today? If yes, choose one small next step. If no, it can wait.' },
+      { type: 'text', text: 'Choose a "worry time" for tomorrow, about 15 minutes. When the worry comes back before then, tell it kindly: "Not now. I will think about you later."' },
+      { type: 'choice', text: 'Now give your hands something to do for a minute. It helps the mind settle.', options: ['Tidy one small space', 'Doodle or colour', 'Stretch your arms and neck', 'Make a warm drink slowly'] }
+    ] },
+    'reach-out': { id: 'reach-out', title: 'Reach out, a little', minutes: 3, why: 'Feeling connected to people protects your wellbeing. Even one small message can make you feel less alone.', steps: [
+      { type: 'text', text: 'Think of one person who is safe and kind. A friend, cousin, sibling, classmate or colleague.' },
+      { type: 'copy', text: 'You don\'t have to explain everything. A small message is enough. Tap one to copy it.', items: ['Hey, thinking of you. How have you been?', 'Are you free for a call or teh tarik this week?', 'Saw something that reminded me of you.', "I'm having a quiet day. Can we chat for a bit?"] },
+      { type: 'text', text: 'If no one comes to mind, that is okay. Many people feel this way. Places where people gather can help over time: a class, a club, a sports group, a place of worship or a volunteer group.' },
+      { type: 'text', text: 'For now, be kind company to yourself. Make a warm drink, or sit somewhere comfortable for a few minutes.' }
+    ] },
+    'stop': { id: 'stop', title: 'STOP before you snap', minutes: 2, why: 'Pausing gives the thinking part of your brain time to catch up with a strong feeling. Then you can choose how to respond, instead of reacting.', steps: [
+      { type: 'text', text: 'S: Stop. Pause for a moment. Do not say or send anything yet.' },
+      { type: 'text', text: 'T: Take a step back. Walk away for a minute, or drink a glass of water before you respond.' },
+      { type: 'text', text: 'O: Observe. Where do you feel it in your body? Jaw, fists, chest? What just happened?' },
+      { type: 'choice', text: 'Anger often protects something underneath. What might be under yours?', options: ['Hurt', 'Something feels unfair', 'Tired', 'Worried', 'Not respected', 'Not sure'] },
+      { type: 'text', text: 'P: Proceed with care. What would help most right now? Walking away for a bit, drinking water, or saying it later in calmer words?' }
+    ] },
+    'unload': { id: 'unload', title: 'Put the load down', minutes: 4, why: "Writing everything down and choosing one next step makes a big load feel lighter. Your mind can rest when it doesn't have to remember it all.", steps: [
+      { type: 'input', text: 'Write down everything you are carrying right now. Big or small.', placeholder: 'Assignment, chores, family event, bills...' },
+      { type: 'text', text: 'Read your list slowly. For each item, ask: must this happen today? Can it wait? Is it really mine to carry?' },
+      { type: 'text', text: 'Pick just one thing that must happen next. Only one. The rest can stay on the ground for now.' },
+      { type: 'copy', text: 'Who could help with one part? Asking is a strength. Tap to copy a message.', items: ['Could you help me with one thing this week?', "I've got a lot on right now. Can we split this?", 'Can I have a little more time for this?'] }
+    ] },
+    'kind-friend': { id: 'kind-friend', title: 'Be a kind friend to yourself', minutes: 3, why: 'Speaking to yourself like a good friend softens harsh self-talk. A kind touch can also help your body feel safe and calm.', steps: [
+      { type: 'text', text: 'Imagine a good friend felt exactly what you feel now. What would you say to them?' },
+      { type: 'input', text: 'Write it down, if you like.', placeholder: "It's okay to feel this. You're not alone..." },
+      { type: 'text', text: 'Now read those words again, slowly, as if they were for you. They are.' },
+      { type: 'text', text: 'Try a soothing touch. Place a hand on your heart, or wrap your arms around yourself, for as long as feels right. Your body knows this kind of comfort.' },
+      { type: 'text', text: 'If the sadness stays for many days, or gets heavier, talking to someone can really help. You can find options under "Talk to someone".' }
+    ] },
+    'what-helps': { id: 'what-helps', title: 'Notice what helps', minutes: 2, why: 'Noticing what helps on good days makes it easier to find on hard days.', steps: [
+      { type: 'text', text: "Let's notice what is helping today, so it is easier to find on harder days." },
+      { type: 'choice', multi: true, saveKey: 'helps', text: 'What helped today? Pick any.', options: ['Sleeping well', 'Moving my body', 'Talking to someone', 'Eating well', 'Time outside', 'Doing something I enjoy', 'Prayer or quiet reflection', 'Finishing a task'] },
+      { type: 'text', text: 'Saved to "What helps me" in your toolkit. It stays only on this phone.' }
+    ] },
+    'savour': { id: 'savour', title: 'Hold the light', minutes: 2, why: 'Staying with a good moment for a few seconds helps your brain notice and remember it. Small good moments add up.', steps: [
+      { type: 'input', text: 'What is one good thing right now, even a tiny one?', placeholder: 'Nice weather, a kind message, good food...' },
+      { type: 'timer', seconds: 20, text: 'Close your eyes for 20 seconds. Notice how this good thing feels in your body.' },
+      { type: 'text', text: 'Small lights grow when we share them. Could you tell someone one good thing today?' }
+    ] },
+    'shake-out': { id: 'shake-out', title: 'Shake it out', minutes: 2, why: 'Tensing, releasing and shaking lets out some of the energy that stress builds up in your body. It also teaches your body the difference between tight and relaxed.', steps: [
+      { type: 'text', text: 'Your body has energy that wants to go somewhere. Instead of holding it in, let us use it.' },
+      { type: 'text', text: 'Make tight fists. Squeeze hard for 5 seconds. Now let go. Notice the difference between tight and loose.' },
+      { type: 'text', text: 'Lift your shoulders up to your ears. Hold for 5 seconds. Now let them drop.' },
+      { type: 'timer', seconds: 30, text: 'Shake out your hands and arms, like shaking off water. Then each leg. Keep going until the timer ends.' },
+      { type: 'text', text: 'Stand or sit still for a moment. Does your body feel a little looser? Even a small change counts.' }
+    ] },
+    'grounding': { id: 'grounding', title: '5-4-3-2-1 grounding', minutes: 2, why: 'Using your senses brings your attention back to right here, right now. This can turn down racing thoughts or panic.', steps: [
+      { type: 'text', text: 'This brings your mind back to right here, right now.' },
+      { type: 'text', text: 'Find 5 things you can see.' },
+      { type: 'text', text: 'Find 4 things you can feel. Your feet, your clothes, the chair.' },
+      { type: 'text', text: 'Find 3 things you can hear.' },
+      { type: 'text', text: 'Find 2 things you can smell, and 1 thing you can taste.' }
+    ] },
+    'write-out': { id: 'write-out', title: 'Write it out', minutes: 3, why: 'Putting feelings into words can make them less overwhelming and easier to understand.', steps: [
+      { type: 'text', text: 'Writing a feeling down can make it a little easier to hold. Nobody will see this, and it is not saved.' },
+      { type: 'input', text: 'What happened, and what are you feeling?', placeholder: 'Today I felt...' },
+      { type: 'input', text: 'What do you need right now?', placeholder: 'Rest, comfort, some space, someone to talk to...' },
+      { type: 'text', text: 'Thank you for putting it into words. If what you wrote feels heavy, talking to someone you trust can help. You can find options under "Talk to someone".' }
+    ] }
+  };
+
+
+  const SESSIONS = {
+    pmr: { id: 'pmr', title: 'Muscle relaxation', minutes: 5, ambience: ['music', 'rain'], animal: 'sunbear',
+      audio: { src: 'pmr-english.mp3', by: 'Yuga', cues: [0.6, 16.44, 36.18, 47.99, 67.8, 77.21, 93.91, 104.98, 120.66, 132.6, 150.01, 159.38, 171.83, 181.11, 200.41, 210.1, 224.92, 254.17, 266.01] },
+      blurb: 'Tense and release each part of your body, with calm music and light rain. Good for stress, tension and sleep.',
+      lines: [
+        ['Welcome. Find a comfortable place to sit or lie down. If it feels okay, gently close your eyes, or rest your gaze on one spot.', 5],
+        ['In this practice, you will tense a group of muscles, hold for a few seconds, then let go. Tense gently. It should never hurt. If any part of your body is injured or sore, simply skip that part.', 4],
+        ["Let's begin with your hands. Make tight fists. Squeeze. Hold it. Two. Three. Four. Five.", 1],
+        ['And release. Let your hands go soft and loose. Notice the difference between tight and relaxed.', 13],
+        ['Now your arms. Bend your elbows and tighten the muscles in your upper arms. Hold. Two. Three. Four. Five.', 1],
+        ['And let go. Let your arms rest, heavy and warm.', 13],
+        ['Now your shoulders. Lift them up towards your ears. Hold them there. Two. Three. Four. Five.', 1],
+        ['And drop them. Let your shoulders fall. Feel the tightness melting away.', 13],
+        ['Now your face. Scrunch it up tight. Your eyes, your nose, your mouth. Hold. Two. Three. Four. Five.', 1],
+        ['And release. Let your forehead be smooth, your jaw loose, and your tongue resting softly.', 13],
+        ['Now your stomach. Tighten your belly muscles, as if you are bracing. Hold. Two. Three. Four. Five.', 1],
+        ['And let go. Let your belly be soft.', 13],
+        ['Now your legs. Press your feet into the floor and tighten your thighs. Hold. Two. Three. Four. Five.', 1],
+        ['And release. Let your legs feel heavy and relaxed.', 13],
+        ['Finally, your feet. Curl your toes downwards. Hold. Two. Three. Four. Five.', 1],
+        ['And let go. Let your toes spread out and rest.', 13],
+        ['Now notice your whole body. Your feet, your legs, your belly, your arms, your shoulders and your face. If you find any tightness left, let it soften a little more.', 18],
+        ['You can come back to this feeling whenever you need it. When you are ready, wiggle your fingers and toes, and slowly open your eyes.', 4],
+        ['Well done. Take this calm with you.', 3]
+      ] },
+    canopy: { id: 'canopy', title: 'A walk under the canopy', minutes: 5, ambience: ['forest', 'music'], animal: 'hornbill',
+      audio: { src: 'canopy-english.mp3', by: 'Yuga', cues: [0.55, 9.83, 26.86, 44.68, 65.51, 87.24, 110.38, 137.7, 162.44, 191.66, 225.19, 241.77, 253.26] },
+      blurb: 'A guided imagery journey through a quiet rainforest, with birdsong, calm music and a stream.',
+      lines: [
+        ['Find a comfortable position. Let your eyes close, or soften your gaze.', 5],
+        ['Imagine you are walking on a soft path in a quiet rainforest. It is early morning. The air is cool and fresh.', 11],
+        ['Above you, tall trees form a green canopy. Sunlight comes through the leaves in small, golden patches.', 12],
+        ['Listen to the sounds around you. Birds calling to each other. Leaves moving gently in the breeze.', 13],
+        ['Feel the ground under your feet, soft and steady. Each step is slow and easy. There is nowhere you need to rush to.', 13],
+        ['Ahead, you hear running water. You come to a small, clear stream. You find a smooth rock beside it, and you sit down.', 13, 'stream'],
+        ['Watch the water flow past. If a worry comes into your mind, imagine placing it on a leaf, and letting the stream carry it away.', 18],
+        ['Another thought may come. That is okay. Place it on a leaf too, and watch it float away.', 18],
+        ['In the trees nearby, a hornbill rests on a branch. A kancil drinks quietly from the stream. Here, everyone is safe. You are safe too.', 15],
+        ['Stay here for a moment. Notice the colours, the sounds and the cool air. This is your place under the canopy. You can come back any time.', 20],
+        ['Now slowly begin to walk back along the path, carrying this calm feeling with you.', 11],
+        ['Notice the surface beneath you. Wiggle your fingers and toes. When you are ready, open your eyes.', 4],
+        ['Welcome back.', 3]
+      ] }
+  };
+
+  const SOUNDS = [
+    { id: 'music', name: 'Calm music', note: 'Soft, slow chords and gentle chimes', animal: 'turtle', kind: 'music' },
+    { id: 'bowl', name: 'Singing bowl', note: 'A slow, ringing bowl for stillness', animal: 'sunbear', kind: 'music' },
+    { id: 'rain', name: 'Raindrops', note: 'Light rain falling on leaves', animal: 'orangutan', kind: 'nature' },
+    { id: 'forest', name: 'Morning birds', note: 'Birdsong in the trees', animal: 'hornbill', kind: 'nature' },
+    { id: 'stream', name: 'Stream', note: 'Water bubbling over stones', animal: 'kancil', kind: 'nature' },
+    { id: 'night', name: 'Night forest', note: 'Crickets and frogs', animal: 'firefly', kind: 'nature' }
+  ];
+
+  const FRIEND = {
+    intro: "When someone you care about is struggling, you don't need perfect words. Being there matters most.",
+    helps: ['Listen more than you talk. You do not need to fix it.', 'Say what you notice: "You seem quieter lately. I\'m here if you want to talk."', 'Ask what they need: "Do you want me to just listen, or help you think it through?"', 'Stay with them, even in silence. Your company helps.', 'Check in again in a day or two. A short message is enough.'],
+    say: ["I'm here for you.", 'That sounds really hard.', 'Thank you for telling me.', "You don't have to go through this alone.", 'Do you want to talk, or just sit together for a bit?'],
+    avoid: ['"Just be positive" or "Others have it worse."', 'Making jokes about how they feel, or comparing it to your own problems.', 'Promising to keep a secret if they might be unsafe.', 'Trying to carry everything yourself.'],
+    urgent: 'If your friend talks about wanting to die, hurting themselves, or not being here anymore, take it seriously. Stay with them and get help straight away. If they are in danger now, call 999. If you are under 18, tell a trusted adult, teacher or school counsellor.',
+    self: 'Helping someone can be heavy. It is okay to talk to someone yourself, too.'
+  };
+
+  const FALLBACK_TOOLS = ['grounding', 'shake-out', 'small-step', 'slow-breath'];
+
+  // Three small steps for each hard-moment animal: settle the body, name the feeling, then the animal's own tool.
+  const STAGES = ['Settle', 'Name it', 'One small step'];
+  ANIMALS.filter(a => !a.light).forEach(a => {
+    const t = TOOLS[a.toolId], hasBreath = t.steps.some(s => s.type === 'breath');
+    const lead = "Let's slow down together first.";
+    const settle = hasBreath
+      ? [{ type: 'text', stage: 0, buddy: lead, text: 'Press your feet into the floor. Let your shoulders drop. Unclench your jaw. Now let one long, slow breath out.' }]
+      : [{ type: 'breath', stage: 0, buddy: lead, cycles: 3, inSec: 4, outSec: 6, text: 'Three slow breaths. Breathe in for 4, and out for 6. Follow the circle.' }];
+    TOOLS['j-' + a.id] = {
+      id: 'j-' + a.id, animal: a.id, animalTool: a.toolId, title: 'Three small steps with the ' + a.name.toLowerCase(), minutes: t.minutes + 2,
+      steps: settle.concat(
+        [{ type: 'choice', stage: 1, multi: true, name: true, buddy: "Now let's give the feeling a name. Pick any that fit.", text: 'Which words fit how you feel right now?', options: a.words.concat('Something else') }],
+        t.steps.map((s, k) => Object.assign({}, s, { stage: 2 }, k === 0 ? { buddy: "Now one small step. I'm right here with you." } : {})))
+    };
+  });
+
+  const SITUATIONS = [
+    { label: 'Exam or exam results are coming', animal: 'kancil' },
+    { label: 'Before a presentation or interview', animal: 'kancil' },
+    { label: "I can't sleep, my mind is racing", animal: 'monkey' },
+    { label: 'Money worries', animal: 'monkey' },
+    { label: 'Compared to a cousin or sibling again', animal: 'orangutan' },
+    { label: 'I got bad news', animal: 'orangutan' },
+    { label: 'Just had an argument', animal: 'crab' },
+    { label: 'Too much homework or work', animal: 'elephant' },
+    { label: 'Pressure from my parents or family', animal: 'elephant' },
+    { label: 'Missing home or someone', animal: 'hornbill' },
+    { label: 'Feeling left out', animal: 'hornbill' },
+    { label: 'Being bullied or picked on', animal: 'pangolin', note: 'Being bullied is never your fault. Please tell a trusted adult, teacher or counsellor. If you are in danger, call 999.' },
+    { label: "I can't get started on anything", animal: 'sunbear' }
+  ];
+
+  const HELPLINES = [
+    { name: 'Emergency (police, ambulance)', number: '999', hours: '24 hours', tel: '999', urgent: true },
+    { name: 'Talian HEAL, Ministry of Health', number: '15555', hours: 'Daily, 8am to midnight. English, Malay and Tamil', tel: '15555' },
+    { name: 'Befrienders KL', number: '03-7627 2929', hours: '24 hours', tel: '+60376272929' },
+    { name: 'MIASA crisis helpline', number: '1800 180 066', hours: '24 hours, free', tel: '1800180066' },
+    { name: 'Talian Kasih', number: '15999', hours: '24 hours', tel: '15999' },
+    { name: 'Buddy Bear, for children and teens', number: '1800 18 2327', hours: 'Daily, 6pm to midnight. Ages 6 to 18', tel: '1800182327' }
+  ];
+
+  const YUGA = {
+    site: 'https://healwithyuga.github.io/healwithyuga'
+  };
+
+  const CRISIS = {
+    intro: "Thank you for opening this. You don't have to face these thoughts alone, and you don't have to explain everything.",
+    now: ['If you can, put some distance between you and anything you could use to hurt yourself. Ask someone you trust to keep it for now.', 'Stay near other people, or call someone you trust and tell them you are not okay.', 'Get through the next few minutes, not the whole day. Slow breathing or grounding can help.'],
+    teen: 'Under 18? Please tell a parent, a trusted adult, a teacher or your school counsellor today.'
+  };
+
+  const SAFETY_PLAN = [
+    { key: 'signs', title: 'My warning signs', hint: 'Thoughts, feelings or situations that tell me a hard moment is starting.', placeholder: 'Not sleeping, staying in my room, thinking no one cares...' },
+    { key: 'calm', title: 'Things I can do on my own to feel a little calmer', hint: 'Sarang tools count too.', placeholder: 'Slow breathing, a shower, music, a walk...' },
+    { key: 'places', title: 'People and places that take my mind off things', hint: '', placeholder: 'My cousin, the mamak near my house, the park...' },
+    { key: 'people', title: 'People I can ask for help', hint: 'Write their names, and keep their numbers in your phone.', placeholder: 'Mum, my best friend, my class teacher...' },
+    { key: 'pros', title: 'Professionals and helplines', hint: 'A counsellor, doctor or psychologist. The helplines below are free.', placeholder: 'School counsellor, nearby clinic...' },
+    { key: 'safe', title: 'Making my space safer', hint: 'Things I can put away, or ask someone to keep, when I feel unsafe.', placeholder: '' },
+    { key: 'reason', title: 'One thing worth staying for', hint: 'A person, a pet, a hope, a plan. Small is fine.', placeholder: '' }
+  ];
+
+  const api = { ANIMALS, TOOLS, FALLBACK_TOOLS, SITUATIONS, HELPLINES, YUGA, SESSIONS, SOUNDS, FRIEND, CRISIS, SAFETY_PLAN, STAGES };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.TeduhContent = api;
+})(this);
+
+</script>
+<script>
+{
+const C = window.TeduhContent, L = window.TeduhLib;
+let ls = null; try { ls = window.localStorage; } catch (e) {}
+const store = L.makeStore(ls || { getItem() { return null; }, setItem() { throw 0; }, removeItem() {}, key() { return null; }, length: 0 });
+const CLAUDE_URL = 'https://claude.ai/artifact/1nGoUxW53TeDZ236DgHqP1';
+const FEEDBACK_URL = 'https://tally.so/r/Vp8Z7M';
+// Once Teduh is hosted on its own address, reminders link there; inside Claude they keep the Claude link.
+const APP_URL = (() => { try { const h = location.hostname; if (location.protocol === 'https:' && h && !/claude/i.test(h)) return location.origin + location.pathname; } catch (e) {} return CLAUDE_URL; })();
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const $ = s => document.querySelector(s);
+const main = $('main');
+const byId = id => C.ANIMALS.find(a => a.id === id);
+const ICON = {
+  star: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+  starOn: '<svg viewBox="0 0 24 24" fill="#EF9F27" stroke="#BA7517" stroke-width="2" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></svg>',
+  gear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+  leaf: '<svg viewBox="0 0 32 32"><path d="M4 18c6-12 18-13 24-12-1 7-6 18-19 16" fill="#5BAA76"/><path d="M6 26c5-6 10-10 17-15" stroke="#2F7049" stroke-width="2" fill="none" stroke-linecap="round"/></svg>'
+};
+const state = { tool: null, step: 0, picks: {}, note: null, breathTimer: null, tick: null };
+
+function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3500); }
+function stopTimers() { clearTimeout(state.breathTimer); clearInterval(state.tick); }
+function go(h) { if (location.hash === '#' + h) render(); else location.hash = h; }
+const back = (h, label) => `<button class="back" data-go="${h}">← ${label || 'Back'}</button>`;
+const stars = () => store.get('stars', []);
+
+function home() {
+  const card = a => `<button class="animal" style="--c:${a.bg};--i:${a.ink}" data-go="animal-${a.id}" aria-label="${a.name}: ${a.feeling}">${a.svg}<b>${a.name}</b><span style="color:${a.sub}">${a.feeling}</span></button>`;
+  return `<button class="crisis" data-go="crisis">Thinking about ending your life or hurting yourself?<span>Get help →</span></button><h1>Which animal are you right now?</h1><p class="lead">No right answer. Pick the closest.</p>
+  <div class="grid">${C.ANIMALS.filter(a => !a.light).map(card).join('')}</div>
+  <p class="label">Lighter moments too</p><div class="grid">${C.ANIMALS.filter(a => a.light).map(card).join('')}</div>
+  <button class="linkrow" data-go="situations">Or tell me what's happening →</button>
+  <p class="label">More for you</p>
+  <button class="row" data-go="sounds"><span class="mini" style="--c:#E6F1FB">${byId('hornbill').svg}</span><span>Calm sounds and relaxation<small>Meditation music, nature sounds, guided relaxation</small></span><span class="num">→</span></button>
+  <button class="row" data-go="friend"><span class="mini" style="--c:#FDF1E4">${byId('orangutan').svg}</span><span>Help a friend<small>What to say when someone is struggling</small></span><span class="num">→</span></button>`;
+}
+
+function situations() {
+  return back('home') + `<h1>What's happening?</h1><p class="lead">Pick the one closest to now.</p>` +
+    C.SITUATIONS.map((s, i) => { const a = byId(s.animal); return `<button class="row" data-sit="${i}"><span class="mini" style="--c:${a.bg}">${a.svg}</span><span>${s.label}</span></button>`; }).join('');
+}
+
+function animal(id) {
+  const a = byId(id); if (!a) return home();
+  if (!state.flow || state.flow.animal !== id) state.flow = { animal: id, before: null };
+  const t = C.TOOLS[a.toolId], j = C.TOOLS['j-' + id], last = bestFor(id);
+  const note = state.note ? `<p class="note">${state.note}</p>` : '';
+  const rate = a.light ? '' : `<div class="card"><p style="margin:0 0 8px;font-weight:700">How strong is this feeling right now?</p>${scale('rate', state.flow.before)}<p class="small" style="margin:6px 0 0">0 is barely there. 10 is the strongest it gets. You can skip this.</p></div>`;
+  const memo = last ? `<div class="card memo"><p class="small" style="margin:0">Last time with the ${a.name.toLowerCase()}</p><p style="margin:4px 0 10px"><b>${esc(C.TOOLS[last.t].title)}</b> took you from ${last.b} to ${last.f}.</p><button class="btn" data-go="tool-${last.t}">Use it again</button></div>` : '';
+  const first = j || t;
+  const start = `<div class="card"><p class="small" style="margin:0">Try this · about ${first.minutes} min</p><h2 style="margin:4px 0 ${j ? 4 : 12}px">${first.title}</h2>${j ? `<p class="small" style="margin:0 0 12px">Settle your body, name the feeling, then ${t.title.toLowerCase()}.</p>` : ''}<button class="btn primary" data-go="tool-${first.id}">Start</button></div>`;
+  const others = j ? [a.toolId].concat(a.alt || []) : (a.alt || []);
+  return back('home') + `<div class="center"><div class="hero" style="--c:${a.bg}">${a.svg}</div>
+  <h1>${a.name}</h1><p class="lead">${a.feeling}</p><p class="says">${a.says}</p></div>${note}${rate}${memo}${start}
+  ${others.length ? `<p class="label">${j ? 'Or go straight to one tool' : 'Or try something different'}</p>${others.map(x => `<button class="row" data-go="tool-${x}"><span>${C.TOOLS[x].title}<small>${C.TOOLS[x].minutes} min</small></span><span class="num">→</span></button>`).join('')}` : ''}
+  <button class="linkrow" data-go="home">Not quite right? Pick another animal</button>`;
+}
+
+function stepHtml(t, i) {
+  const s = t.steps[i];
+  let body = `<p class="step">${s.text}</p>`;
+  if (s.type === 'choice') body += s.options.map((o, k) => `<button class="opt" data-opt="${k}" aria-pressed="${(state.picks[i] || []).includes(k)}">${o}</button>`).join('');
+  if (s.type === 'input') body += `<label class="small" for="ta">Not saved. It disappears when you leave.</label><textarea id="ta" placeholder="${s.placeholder || ''}"></textarea>`;
+  if (s.type === 'copy') body += s.items.map(x => `<button class="opt" data-copy="${x.replace(/"/g, '&quot;')}">${x}</button>`).join('');
+  if (s.type === 'breath') body += `<div class="breath"><div class="ball" id="ball">Ready</div></div><p class="small center" id="bcount"></p>`;
+  if (s.type === 'timer') body += `<div class="timer" id="clock">${fmt(s.seconds)}</div><button class="btn" id="tstart">Start timer</button>`;
+  return body;
+}
+const fmt = n => Math.floor(n / 60) + ':' + String(n % 60).padStart(2, '0');
+
+function tool(id) {
+  const t = C.TOOLS[id]; if (!t) return home();
+  if (state.tool !== id) { state.tool = id; state.step = 0; state.picks = {}; }
+  const i = state.step, last = i === t.steps.length - 1;
+  const starred = stars().includes(id);
+  const s0 = t.steps[i], fa = state.flow && byId(state.flow.animal);
+  const stage = s0.stage != null ? `<p class="stage">Step ${s0.stage + 1} of 3: ${C.STAGES[s0.stage]}</p>` : '';
+  const buddy = fa ? `<div class="buddy"><span class="mini" style="--c:${fa.bg}">${fa.svg}</span><p><b>${fa.name}:</b> <span id="react">${s0.buddy || (i === 0 ? "I'm here with you. Go at your own pace." : 'Take your time.')}</span></p></div>` : '';
+  return `<div style="display:flex;align-items:center">${back('home', 'Home')}<button class="icon-btn" style="margin-left:auto" id="star" aria-label="${starred ? 'Remove from' : 'Save to'} my toolkit" aria-pressed="${starred}">${starred ? ICON.starOn : ICON.star}</button></div>
+  <h1>${t.title}</h1><div class="progress">${t.steps.map((_, k) => `<i class="${k <= i ? 'on' : ''}"></i>`).join('')}</div>
+  ${stage}${buddy}<div class="card">${stepHtml(t, i)}</div>
+  <div class="btns">${i > 0 ? '<button class="btn" id="prev">Back</button>' : ''}<button class="btn primary" id="next">${last ? 'Done' : 'Next'}</button></div>`;
+}
+
+function runBreath(s) {
+  const ball = $('#ball'), count = $('#bcount'); if (!ball) return;
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let n = 0;
+  const phase = inhale => {
+    if (!document.body.contains(ball)) return;
+    if (inhale && n >= s.cycles) { ball.textContent = 'Well done'; ball.style.transform = 'scale(1)'; count.textContent = ''; return; }
+    if (inhale) n++;
+    ball.textContent = inhale ? 'Breathe in' : 'Breathe out';
+    ball.style.transitionDuration = (inhale ? s.inSec : s.outSec) + 's';
+    if (!reduce) ball.style.transform = inhale ? 'scale(1.45)' : 'scale(1)';
+    count.textContent = 'Breath ' + n + ' of ' + s.cycles;
+    state.breathTimer = setTimeout(() => phase(!inhale), (inhale ? s.inSec : s.outSec) * 1000);
+  };
+  state.breathTimer = setTimeout(() => phase(true), 600);
+}
+
+const scale = (kind, val) => `<div class="scale" role="group" aria-label="Strength from 0 to 10">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `<button class="pill" data-${kind}="${n}" aria-pressed="${val === n}">${n}</button>`).join('')}</div>`;
+const bestFor = id => store.get('history', []).filter(r => r.a === id && r.f < r.b && C.TOOLS[r.t]).sort((x, y) => y.d - x.d)[0];
+const NAMING_WHY = 'Naming a feeling can make it a little less intense. It helps your brain move from alarm to understanding.';
+function whyHtml() {
+  const t = C.TOOLS[state.tool]; if (!t) return '';
+  const base = t.animalTool ? C.TOOLS[t.animalTool].why : t.why;
+  const parts = (t.animalTool ? [NAMING_WHY] : []).concat(base ? [base] : []);
+  return parts.length ? `<div class="card"><p class="small" style="margin:0;font-weight:700">What you just did, and why it helps</p>${parts.map(p => `<p style="margin:6px 0 0;font-size:15px">${p}</p>`).join('')}</div>` : '';
+}
+function feedback() {
+  return back('prefs', 'Settings') + `<h1>Help improve Sarang</h1><p class="lead">Tell Yuga what helped, what's missing and what you'd like added. It takes about two minutes.</p>
+  <p class="note">The form is anonymous. Please don't write your name, contact details or anything about a crisis there. Nobody reads it in real time. If you need help now, use the helplines.</p>
+  <a class="btn primary" href="${FEEDBACK_URL}" target="_blank" rel="noopener">Open the feedback form</a>
+  <button class="linkrow" data-go="help">See the helplines</button>`;
+}
+const PRAISE = ["Good choice. Let's do that.", 'That sounds like a kind step.', "Okay. I'm with you."];
+function result(id, b, n) {
+  const a = byId(id), drop = b - n;
+  const line = drop >= 2 ? `From ${b} to ${n}. You did that, and it counts.` : drop === 1 ? `From ${b} to ${n}. A small shift is still a shift.` : drop === 0 ? `Still ${n}. Feelings don't always move fast. Staying with it still counts.` : `From ${b} to ${n}. Thank you for being honest. Some moments need more than one tool.`;
+  const heavy = n >= 8 ? `<p class="note">It still feels very strong. You don't have to carry this alone. Talking to someone can help, right now.</p>${helpList()}<div class="stack" style="margin-top:12px"><button class="btn" data-go="plan">My safety plan</button></div>` : '';
+  const next = [['tool-write-out', 'Write it out', 'A few minutes just for you. Not saved.'], ['tool-reach-out', 'Reach out to someone', 'Ready-made messages to copy'], ['talk', 'Book a session with Yuga', 'Talk to a psychologist']]
+    .concat(drop < 2 ? C.FALLBACK_TOOLS.filter(x => x !== state.tool && x !== (C.TOOLS[state.tool] || {}).animalTool).slice(0, 2).map(x => ['tool-' + x, C.TOOLS[x].title, C.TOOLS[x].minutes + ' min']) : []);
+  const starBtn = drop > 0 && !stars().includes(state.tool) ? `<button class="btn" id="star2">${ICON.star} Save this to my toolkit</button>` : '';
+  return `<div class="center"><div class="hero" style="--c:${a.bg}">${a.svg}</div><h1>${drop > 0 ? 'Well done' : 'Thank you for checking in'}</h1><p class="says"><b>${a.name}:</b> ${line}</p></div>${heavy}${whyHtml()}${starBtn}<p class="label">What would help next?</p>` +
+    next.map(([g, l, s]) => `<button class="row" data-go="${g}"><span>${l}<small>${s}</small></span><span class="num">→</span></button>`).join('') + `<button class="linkrow" data-go="feedback">Tell Yuga what would make Sarang better</button><button class="linkrow" data-go="home">Back home</button>`;
+}
+function histHtml() {
+  const hist = store.get('history', []).filter(r => C.TOOLS[r.t]).slice(-5).reverse();
+  return `<h2>How tools worked for me</h2>` + (hist.length ? hist.map(r => { const a = byId(r.a); return `<div class="row"><span class="mini" style="--c:${a ? a.bg : 'var(--soft)'}">${a ? a.svg : ''}</span><span>${esc(C.TOOLS[r.t].title)}<small>${new Date(r.d).toLocaleDateString()}</small></span><span class="num">${r.b} → ${r.f}</span></div>`; }).join('') : '<p class="small">When you rate a feeling before and after a tool, it shows here.</p>');
+}
+function checkout() {
+  const f = state.flow, fa = f && byId(f.animal);
+  if (fa && f.before != null) return `<div class="center"><div class="hero" style="--c:${fa.bg}">${fa.svg}</div><h1>How strong is it now?</h1><p class="says"><b>${fa.name}:</b> Earlier it was ${f.before} out of 10. Any answer is okay.</p></div><div class="card">${scale('after', null)}<p class="small" style="margin:6px 0 0">0 is barely there. 10 is the strongest it gets.</p></div>`;
+  return `<div class="center"><div class="hero" style="--c:var(--leafbg)">${byId('turtle').svg}</div><h1>How do you feel now?</h1><p class="lead">Any answer is okay.</p></div>${whyHtml()}<div style="height:14px"></div>
+  <div class="stack"><button class="btn" data-feel="better">A bit better</button><button class="btn" data-feel="same">About the same</button><button class="btn" data-feel="worse">Worse</button></div>`;
+}
+function after(feel) {
+  const id = state.tool;
+  if (feel === 'better') return `<div class="center"><div class="hero" style="--c:#EAF3DE">${byId('firefly').svg}</div><h1>Well done</h1><p class="says">You took time to care for yourself. You can use this again whenever you need it.</p></div>
+    ${stars().includes(id) ? '' : `<button class="btn" id="star2">${ICON.star} Save this to my toolkit</button>`}<div class="btns"><button class="btn primary" data-go="home">Back home</button></div>`;
+  if (feel === 'same') return `<h1>Let's try something else</h1><p class="lead">Different things help at different times.</p>` +
+    C.FALLBACK_TOOLS.filter(x => x !== id).map(x => `<button class="row" data-go="tool-${x}"><span>${C.TOOLS[x].title}<small>${C.TOOLS[x].minutes} min</small></span><span class="num">→</span></button>`).join('') +
+    `<button class="linkrow" data-go="home">Pick a different animal</button><button class="linkrow" data-go="talk">Talk to someone</button>`;
+  return `<h1>Thank you for telling me</h1><p class="says" style="margin-left:0">Some moments are too heavy to carry alone. Reaching out to a real person can help. You deserve support.</p>${helpList()}<div class="stack" style="margin-top:16px"><button class="btn" data-go="plan">My safety plan</button><button class="btn" data-go="talk">More ways to talk to someone</button></div>`;
+}
+
+const helpList = () => C.HELPLINES.map(h => `<a class="row" href="tel:${h.tel}"${h.urgent ? ' style="border-color:var(--warn)"' : ''}><span>${h.name}<small>${h.hours}</small></span><span class="num">${h.number}</span></a>`).join('');
+function help() {
+  return back('home') + `<h1>Need urgent help?</h1><p class="note">If you or someone else is in danger right now, call 999 or go to the nearest hospital emergency department.</p>
+  <p class="lead">These services are free and confidential. Tap to call, or dial the number shown.</p>${helpList()}
+  <button class="btn" data-go="crisis" style="margin-top:14px">Thinking about suicide or self-harm?</button>
+  <button class="btn" data-go="plan" style="margin-top:10px">My safety plan</button>
+  <button class="linkrow" data-go="talk">Talk to a professional</button>`;
+}
+const hasPlan = () => Object.values(store.get('plan', {})).some(v => v && String(v).trim());
+function crisis() {
+  const K = C.CRISIS;
+  return back('home') + `<h1>You don't have to go through this alone</h1><p class="says" style="margin-left:0">${K.intro}</p>
+  <p class="note">If you might act on these thoughts soon, or you are in danger right now, call 999 or go to the nearest hospital emergency department.</p>
+  <h2>Talk to someone now</h2><p class="small" style="margin-top:-4px">Free and confidential. Tap to call, or dial the number shown.</p>${helpList()}
+  <h2>For the next few minutes</h2><ul class="card list">${K.now.map(x => `<li>${x}</li>`).join('')}</ul>
+  <p class="small">${K.teen}</p>
+  <h2>My safety plan</h2><p class="small" style="margin-top:-4px">A short plan for hard moments, written by you and saved only on this phone.</p>
+  <button class="btn primary" data-go="plan">${hasPlan() ? 'Open my safety plan' : 'Make my safety plan'}</button>
+  <button class="btn" data-go="tool-grounding" style="margin-top:10px">Try 5-4-3-2-1 grounding</button>`;
+}
+function plan() {
+  const p = store.get('plan', {});
+  return back('crisis') + `<h1>My safety plan</h1><p class="lead">Fill in what you can. It is saved only on this phone, and you can change it any time.</p>` +
+    C.SAFETY_PLAN.map(s => `<div class="card" style="margin-top:10px"><label for="sp-${s.key}"><b>${s.title}</b></label>${s.hint ? `<p class="small" style="margin:4px 0 0">${s.hint}</p>` : ''}<textarea id="sp-${s.key}" data-plan="${s.key}" placeholder="${s.placeholder}" style="min-height:80px">${esc(p[s.key] || '')}</textarea></div>`).join('') +
+    `<p class="small" id="plansaved" aria-live="polite">Saves as you type.</p>
+  <h2>Helplines</h2>${helpList()}
+  <button class="btn warn" id="planclear" style="margin-top:14px">Clear my safety plan</button>`;
+}
+function privacy() {
+  return back('prefs', 'Settings') + `<div class="prose"><h1>Privacy</h1><p class="lead">Last updated 22 December 2026</p>
+  <h2>The short version</h2><p>Sarang doesn't ask who you are and doesn't collect what you do. There is no account, no ads and no tracking.</p>
+  <h2>What stays on your phone</h2><p>Your saved tools, "What helps me" picks, feeling scores before and after a tool, which tools helped you, your safety plan, tricky times and settings are kept in this browser's storage on your phone. They never reach Yuga or anyone else. "Clear my data" in Settings removes them. Notes you type inside a tool are not saved at all.</p>
+  <h2>What leaves your phone</h2><ul class="list"><li>Like any website, the server that hosts Sarang sees basic technical details when the app loads, such as your device's internet address.</li><li>The app's font loads from Google Fonts, which sees the same kind of details.</li><li>If you tap a link to Yuga's website, Google Calendar or a phone number, you leave Sarang. Those services have their own privacy rules.</li><li>If you book or message Yuga, what you send goes to her as a psychologist, under her practice's own confidentiality rules. Sarang tells her nothing about you.</li><li>If you choose to send feedback, it goes to Yuga through Tally, an online form service. The form doesn't ask who you are, so please leave out your name and contact details. Tally keeps its own records under its own privacy policy.</li></ul>
+  <h2>Young people</h2><p>Sarang is for ages 13 and up. Because it collects nothing, you can use it without signing up. Sessions with Yuga for anyone under 18 need a parent or guardian's consent.</p>
+  <h2>Changes</h2><p>If this ever changes, for example if Sarang starts collecting anything, this page will say so first and ask for your consent.</p>
+  <h2>Contact</h2><p>Questions about privacy: contact Yuga through <a href="${C.YUGA.site}" target="_blank" rel="noopener">her website</a>.</p></div>`;
+}
+function terms() {
+  return back('prefs', 'Settings') + `<div class="prose"><h1>Terms of use</h1><p class="lead">Last updated 22 December 2026</p>
+  <h2>What Sarang is</h2><p>Sarang is a free self-help tool for hard moments, for ages 13 and up. It offers short coping exercises, relaxation audio and information about where to get help.</p>
+  <h2>What Sarang is not</h2><p>Sarang is not therapy, counselling, diagnosis or medical advice, and it is not an emergency service. It does not replace a doctor, psychologist or counsellor. If you are worried about your mental health, please talk to a qualified professional.</p>
+  <p class="note">If you or someone else is in danger, call 999 or go to the nearest hospital emergency department.</p>
+  <h2>Using the exercises</h2><p>Go gently, and stop any exercise that feels uncomfortable. Skip movement steps that could hurt an injury. Don't play the audio sessions while driving or doing anything that needs your full attention.</p>
+  <h2>Helplines and links</h2><p>Helpline details were checked when this version was made, but services can change their numbers or hours. Sarang doesn't control outside services or websites.</p>
+  <h2>Who made Sarang</h2><p>Sarang was created by Yugandre Tamilmaran (Yuga), Registered Clinical Psychologist, MAHPC (CP) 00896. Using Sarang does not make you her client, and you are free to see any professional you choose.</p>
+  <h2>Contact</h2><p>Contact Yuga through <a href="${C.YUGA.site}" target="_blank" rel="noopener">her website</a>.</p></div>`;
+}
+function talk() {
+  return back('home') + `<h1>Talk to someone</h1><p class="lead">You don't have to go through hard things alone.</p>
+  <h2>Free helplines</h2><p class="small" style="margin-top:-4px">For when you need someone right now. Hours are shown under each one.</p>
+  ${helpList().split('</a>').slice(1, 3).join('</a>')}</a><button class="linkrow" data-go="help" style="padding-top:8px">See all helplines</button>
+  <h2>Book a session</h2><div class="card"><div class="yuga"><span class="avatar">${ICON.leaf}</span><div><b>Yugandre Tamilmaran (Yuga)</b><div class="small">Registered Clinical Psychologist, MAHPC (CP) 00896</div></div></div>
+  <p style="margin:0 0 6px">Online sessions on Google Meet, in English or Tamil. The first session is an intake, to understand what you need.</p>
+  <p class="small">Under 18? Sessions need a parent or guardian's consent.</p>
+  <a class="btn primary" href="${C.YUGA.site}" target="_blank" rel="noopener">Book a session on Yuga's website</a>
+  <p class="small center" style="margin:6px 0 0">healwithyuga.github.io/healwithyuga</p></div>
+  <p class="small">Yuga created Sarang. You are free to see any professional you choose. Sarang shares nothing with her: you decide what to tell her. A booked session is not crisis care. For urgent help, use the helplines above.</p>`;
+}
+
+function toolkit() {
+  const s = stars(), h = store.get('helps', []);
+  return back('home') + `<h1>My toolkit</h1><p class="lead">Saved only on this phone.</p><h2>Saved tools</h2>` +
+    (s.length ? s.filter(x => C.TOOLS[x]).map(x => `<button class="row" data-go="tool-${x}"><span>${C.TOOLS[x].title}<small>${C.TOOLS[x].minutes} min</small></span><span class="num">→</span></button>`).join('')
+      : '<p class="small">Tap the star on any tool to keep it here.</p>') +
+    `<h2>My safety plan</h2><button class="row" data-go="plan"><span>${hasPlan() ? 'Open my safety plan' : 'Make my safety plan'}<small>Saved only on this phone</small></span><span class="num">→</span></button>` +
+    histHtml() +
+    `<h2>What helps me</h2>` + (h.length ? `<div class="pills">${h.map(x => `<span class="pill">${x}</span>`).join('')}</div>` : '<p class="small">Use the Turtle on a steady day to notice what helps you.</p>');
+}
+
+const DAY = [['daily', 'Every day'], ['MO', 'Mondays'], ['TU', 'Tuesdays'], ['WE', 'Wednesdays'], ['TH', 'Thursdays'], ['FR', 'Fridays'], ['SA', 'Saturdays'], ['SU', 'Sundays']];
+function prefs() {
+  const rems = store.get('reminders', []);
+  const sel = (opts, v, k, i) => `<select data-r="${i}" data-k="${k}" aria-label="${k}">${opts.map(([val, l]) => `<option value="${val}"${val === v ? ' selected' : ''}>${l}</option>`).join('')}</select>`;
+  const rows = rems.map((r, i) => `<div class="rem">${sel(DAY, r.day, 'day', i)}<input type="time" value="${r.time}" data-r="${i}" data-k="time" aria-label="time"><button class="icon-btn" data-del="${i}" aria-label="Remove">✕</button>${sel(C.ANIMALS.map(a => [a.name, a.name]), r.animal, 'animal', i)}</div>`).join('');
+  return back('home') + `<h1>Settings</h1>
+  <h2>My tricky times</h2><p class="small" style="margin-top:-4px">Pick up to 3 times that are often hard, like Sunday nights. You'll get a gentle calendar reminder, like "Kancil: take a minute?". One a day at most.</p>
+  ${rows}<p class="note" id="remerr" hidden></p>
+  ${rems.length < 3 ? '<button class="btn" id="addrem" style="margin-top:10px">+ Add a tricky time</button>' : ''}
+  ${rems.length ? `<div class="stack" style="margin-top:12px"><button class="btn primary" id="ics" hidden>Save to my phone's calendar</button>${rems.map((r, i) => `<a class="btn" href="${L.gcalLink(r, APP_URL)}" target="_blank" rel="noopener">Add ${DAY.find(d => d[0] === r.day)[1]} to Google Calendar</a>`).join('')}</div>` : ''}
+  <h2>About Sarang</h2><p class="small">Sarang is a self-help tool for ages 13 and up. It is not therapy, diagnosis or emergency care. Sarang doesn't collect what you do here, and your saved things stay on this phone.</p>
+  <button class="row" data-go="privacy"><span>Privacy</span><span class="num">→</span></button><button class="row" data-go="terms"><span>Terms of use</span><span class="num">→</span></button><button class="row" data-go="feedback"><span>Help improve Sarang<small>Anonymous feedback, about 2 minutes</small></span><span class="num">→</span></button>
+  <button class="btn warn" id="clear" style="margin-top:16px">Clear my data</button><p id="clearask" hidden class="small">This removes your saved tools, feeling scores, safety plan, notes and tricky times from this phone. <button class="btn warn" id="clearyes" style="margin-top:8px">Yes, clear everything</button></p>`;
+}
+
+const A = window.TeduhAudio;
+const Narr = { tts: null };
+const session = { id: null, idx: 0, run: 0, playing: false, done: false, voice: true, started: false };
+(async () => { try { if (window.claude && window.claude.use) Narr.tts = await window.claude.use('tts'); } catch (e) {} if (location.hash.startsWith('#listen-')) updateListen(); })();
+let sleepTimer = null;
+
+function sounds() {
+  const on = A.playing();
+  return back('home') + `<h1>Calm sounds</h1><p class="lead">Guided relaxation, calm music, or the sounds of the forest.</p>
+  <h2>Guided relaxation</h2>` + Object.values(C.SESSIONS).map(x => { const a = byId(x.animal); return `<button class="row" data-go="listen-${x.id}"><span class="mini" style="--c:${a.bg}">${a.svg}</span><span>${x.title}<small>${x.minutes} min · ${x.blurb}</small></span><span class="num">→</span></button>`; }).join('') +
+  ['music', 'nature'].map(k => `<h2>${k === 'music' ? 'Meditation music' : 'Nature sounds'}</h2>` + C.SOUNDS.filter(x => x.kind === k).map(x => { const a = byId(x.animal), p = on.includes(x.id); return `<button class="row" data-snd="${x.id}" aria-pressed="${p}"><span class="mini" style="--c:${a.bg}">${a.svg}</span><span>${x.name}<small>${x.note}</small></span><span class="num">${p ? 'Stop' : 'Play'}</span></button>`; }).join('')).join('') +
+  `<label class="small" for="vol" style="display:block;margin-top:14px">Volume</label><input id="vol" type="range" min="0" max="1" step="0.05" value="${A.getVolume()}" style="width:100%">
+  <p class="small" style="margin:12px 0 6px">Stop sounds after</p><div class="pills">${[0, 15, 30, 60].map(m => `<button class="pill" data-sleep="${m}" aria-pressed="${(store.get('sleep', 0)) === m}">${m ? m + ' min' : 'Keep playing'}</button>`).join('')}</div>
+  <p class="small">You can mix music and nature sounds. They are made inside the app, so they work without internet. On iPhone, turn off silent mode to hear them.</p>`;
+}
+
+function listen(id) {
+  const S = C.SESSIONS[id]; if (!S) return sounds();
+  if (session.id !== id) { stopSession(true); session.id = id; session.idx = 0; session.done = false; }
+  const a = byId(S.animal);
+  return back('sounds', 'Calm sounds') + `<div class="center"><div class="hero" style="--c:${a.bg}">${a.svg}</div><h1>${S.title}</h1><p class="lead">${S.minutes} min · ${S.blurb}</p></div>
+  <div class="card"><p class="step center" id="cap" aria-live="polite" style="min-height:120px"></p><p class="small center" id="part"></p></div>
+  <div class="btns"><button class="btn" id="lstop">Stop</button><button class="btn primary" id="lplay">Start</button></div>
+  <div class="pills" style="justify-content:center;margin-top:14px"><button class="pill" id="lvoice" aria-pressed="${session.voice}">Read aloud</button></div>
+  <p class="small center" id="vnote"></p>`;
+}
+function updateListen() {
+  const S = C.SESSIONS[session.id], cap = $('#cap'); if (!S || !cap) return;
+  const i = Math.min(session.idx, S.lines.length - 1);
+  cap.textContent = session.done ? 'Well done. You can come back to this any time.' : session.started ? S.lines[i][0] : 'Press Start when you are comfortable. The words will appear here' + (session.voice ? (S.audio && !S.noRec ? ' as Yuga guides you.' : ' and be read aloud.') : '.');
+  $('#part').textContent = session.done ? '' : 'Part ' + (i + 1) + ' of ' + S.lines.length;
+  $('#lplay').textContent = session.done ? 'Start again' : session.playing ? 'Pause' : session.started ? 'Resume' : 'Start';
+  $('#lvoice').setAttribute('aria-pressed', session.voice);
+  const recorded = S.audio && !S.noRec;
+  $('#lvoice').textContent = recorded ? "Yuga's voice" : 'Read aloud';
+  $('#vnote').textContent = !session.voice ? (recorded ? 'Voice off. The words still move along with the session.' : 'Reading mode: follow the words at your own pace.') : recorded ? 'Guided by Yuga, clinical psychologist.' : Narr.tts ? '' : window.speechSynthesis ? "Uses your phone's built-in voice, which may sound robotic." : 'Voice is not available here. Follow the words on screen.';
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const est = t => t.split(' ').length / 2.2 * 1000;
+function silence() { try { Narr.tts && Narr.tts.stop().catch(() => {}); } catch (e) {} try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} }
+function narrate(text) {
+  if (!session.voice) return wait(est(text));
+  if (Narr.tts) return Narr.tts.speak(text, { voice: 'airy', rate: 0.85, language: 'en' }).then(() => 'ok', e => {
+    if (e && e.code === 'stopped') return 'stopped';
+    if (e && (e.code === 'not_granted' || e.code === 'unavailable')) Narr.tts = null;
+    return wait(est(text));
+  });
+  if (window.speechSynthesis && window.SpeechSynthesisUtterance) return new Promise(res => {
+    const u = new SpeechSynthesisUtterance(text); u.rate = 0.85; u.lang = 'en-GB';
+    const guard = setTimeout(res, est(text) * 2 + 3000); u.onend = u.onerror = () => { clearTimeout(guard); res(); };
+    speechSynthesis.cancel(); speechSynthesis.speak(u);
+  });
+  return wait(est(text));
+}
+let rec = null;
+function recPlay(S) {
+  if (!rec || rec.dataset.src !== S.audio.src) {
+    if (rec) rec.pause();
+    rec = new Audio(S.audio.src); rec.dataset.src = S.audio.src; rec.preload = 'auto';
+    rec.addEventListener('timeupdate', () => {
+      const cur = C.SESSIONS[session.id]; if (!cur || !cur.audio || cur.audio.src !== rec.dataset.src) return;
+      let i = 0; cur.audio.cues.forEach((c, k) => { if (c != null && rec.currentTime >= c) i = k; });
+      cur.lines.slice(0, i + 1).forEach(l => { if (l[2] && !A.playing().includes(l[2])) A.start(l[2]); });
+      if (i !== session.idx) { session.idx = i; updateListen(); }
+    });
+    rec.addEventListener('ended', () => { session.playing = false; session.done = true; session.started = false; session.idx = 0; rec.currentTime = 0; A.stopAll(5); updateListen(); setTimeout(updateChip, 5200); });
+    rec.addEventListener('error', () => { S.noRec = true; session.playing = false; toast("Couldn't load the recording. Switching to the reading voice."); updateListen(); });
+  }
+  rec.muted = !session.voice;
+  S.ambience.forEach(x => A.start(x)); setTimeout(() => A.duck(true), 50);
+  session.playing = true; session.started = true; session.done = false;
+  rec.play().then(updateChip, () => { session.playing = false; toast('Tap Start again to play.'); updateListen(); });
+  updateListen();
+}
+async function runSession() {
+  const S = C.SESSIONS[session.id]; if (!S) return;
+  if (S.audio && !S.noRec) return recPlay(S);
+  const my = ++session.run; session.playing = true; session.done = false; session.started = true;
+  S.ambience.forEach(x => A.start(x)); S.lines.slice(0, session.idx).forEach(l => { if (l[2]) A.start(l[2]); });
+  for (; session.idx < S.lines.length; session.idx++) {
+    const [text, pause, add] = S.lines[session.idx];
+    if (add) A.start(add);
+    updateListen(); updateChip();
+    if (session.voice) A.duck(true);
+    const r = await narrate(text);
+    A.duck(false);
+    if (my !== session.run) return;
+    if (r === 'stopped') { session.playing = false; session.run++; return updateListen(); }
+    await wait(pause * 1000);
+    if (my !== session.run) return;
+  }
+  session.playing = false; session.done = true; session.idx = 0; session.started = false; A.stopAll(5); updateListen(); setTimeout(updateChip, 5200);
+}
+function stopSession(full) { session.run++; session.playing = false; silence(); if (rec) { rec.pause(); if (full) rec.currentTime = 0; } if (full) { session.idx = 0; session.done = false; session.started = false; A.stopAll(1.5); } }
+
+function friend() {
+  const F = C.FRIEND;
+  return back('home') + `<div class="center"><div class="hero" style="--c:#FDF1E4">${byId('orangutan').svg}</div><h1>Help a friend</h1><p class="says">${F.intro}</p></div>
+  <h2>What helps</h2><ul class="card list">${F.helps.map(x => `<li>${x}</li>`).join('')}</ul>
+  <h2>Things you could say</h2><p class="small" style="margin-top:-4px">Tap one to copy it.</p>${F.say.map(x => `<button class="opt" data-copy="${x.replace(/"/g, '&quot;')}">${x}</button>`).join('')}
+  <h2>Try to avoid</h2><ul class="card list">${F.avoid.map(x => `<li>${x}</li>`).join('')}</ul>
+  <h2>When to get help now</h2><p class="note">${F.urgent}</p>${helpList()}
+  <h2>Look after yourself too</h2><p>${F.self}</p><button class="btn" data-go="talk">Talk to someone</button>`;
+}
+
+function updateChip() {
+  const on = A.playing(), c = $('#chip'); if (!c) return;
+  if (!on.length) { c.hidden = true; return; }
+  c.hidden = false; c.querySelector('span').textContent = on.map(id => C.SOUNDS.find(x => x.id === id).name).join(' + ') + ' playing';
+}
+
+function render() {
+  stopTimers();
+  const h = (location.hash || '#home').slice(1);
+  if (h === 'home') state.flow = null;
+  let html;
+  if (h.startsWith('animal-')) html = animal(h.slice(7));
+  else if (h.startsWith('tool-')) html = tool(h.slice(5));
+  else if (h.startsWith('listen-')) html = listen(h.slice(7));
+  else html = ({ situations, help, talk, toolkit, prefs, checkout, sounds, friend, crisis, plan, privacy, terms, feedback }[h] || home)();
+  if (!h.startsWith('listen-') && (session.playing || session.idx > 0)) stopSession(false), session.idx = 0, session.id = null, session.started = false, rec && (rec.currentTime = 0);
+  if (!h.startsWith('animal-')) state.note = null;
+  main.innerHTML = html; window.scrollTo(0, 0);
+  const t = C.TOOLS[state.tool];
+  if (h.startsWith('tool-') && t) { const s = t.steps[state.step]; if (s.type === 'breath') runBreath(s); }
+  if (h === 'prefs') wireDownloads();
+  if (h.startsWith('listen-')) updateListen();
+  updateChip();
+}
+
+let downloads = null;
+async function wireDownloads() {
+  try { if (!downloads && window.claude && window.claude.use) downloads = await window.claude.use('downloads'); } catch (e) {}
+  const b = $('#ics'); if (b && downloads) b.hidden = false;
+}
+
+main.addEventListener('click', async e => {
+  const el = e.target.closest('button, a'); if (!el) return;
+  const d = el.dataset;
+  const href = el.getAttribute('href') || '';
+  if (el.tagName === 'A' && href.startsWith('tel:') && (window.claude || !location.hostname || /claude/i.test(location.hostname))) {
+    // Phone links can't open inside the Claude preview, so copy the number instead.
+    e.preventDefault();
+    const n = el.querySelector('.num'), num = n ? n.textContent : href.slice(4);
+    try { await navigator.clipboard.writeText(num); toast('Copied ' + num + '. Paste it in your phone app to call.'); } catch (x) { toast('Please dial ' + num + ' on your phone.'); }
+    return;
+  }
+  if (d.go) { if (d.go.startsWith('tool-') && d.go.slice(5) !== state.tool) state.tool = null; return go(d.go); }
+  if (d.sit) { const s = C.SITUATIONS[+d.sit]; go('animal-' + s.animal); state.note = s.note || null; return render(); }
+  if (d.rate !== undefined && state.flow) { state.flow.before = +d.rate; main.querySelectorAll('[data-rate]').forEach(b => b.setAttribute('aria-pressed', b === el)); return; }
+  if (d.after !== undefined && state.flow && state.flow.before != null) {
+    const f = state.flow, n = +d.after, hist = store.get('history', []);
+    hist.push({ a: f.animal, t: state.tool, b: f.before, f: n, d: Date.now() });
+    store.set('history', hist.slice(-50));
+    main.innerHTML = result(f.animal, f.before, n); f.before = null; window.scrollTo(0, 0); return;
+  }
+  if (d.feel) { main.innerHTML = after(d.feel); window.scrollTo(0, 0); return; }
+  if (d.soon !== undefined) return toast('Coming soon. English for now.');
+  if (d.snd) {
+    if (!A.supported()) return toast('Sound is not supported on this browser.');
+    if (A.playing().includes(d.snd)) A.stopOne(d.snd); else A.start(d.snd);
+    const p = A.playing().includes(d.snd); el.setAttribute('aria-pressed', p); el.querySelector('.num').textContent = p ? 'Stop' : 'Play';
+    armSleep(); return updateChip();
+  }
+  if (d.sleep !== undefined) { store.set('sleep', +d.sleep); main.querySelectorAll('[data-sleep]').forEach(b => b.setAttribute('aria-pressed', b === el)); armSleep(); return; }
+  if (el.id === 'lplay') { if (session.playing) { stopSession(false); return updateListen(); } if (session.done) session.done = false; return runSession(); }
+  if (el.id === 'lstop') { stopSession(true); updateListen(); return setTimeout(updateChip, 1700); }
+  if (el.id === 'lvoice') { session.voice = !session.voice; if (!session.voice) silence(); if (rec) rec.muted = !session.voice; return updateListen(); }
+  const t = C.TOOLS[state.tool];
+  if (el.id === 'star' || el.id === 'star2') {
+    const s = stars(), on = s.includes(state.tool);
+    const ok = store.set('stars', on ? s.filter(x => x !== state.tool) : s.concat(state.tool));
+    toast(!ok ? "Can't save on this browser." : on ? 'Removed from your toolkit' : 'Saved to your toolkit');
+    if (el.id === 'star2') el.remove(); else render(); return;
+  }
+  if (d.opt !== undefined && t) {
+    const s = t.steps[state.step], k = +d.opt;
+    if (s.dangerIndex === k) return go('help');
+    const cur = state.picks[state.step] || [];
+    state.picks[state.step] = s.multi ? (cur.includes(k) ? cur.filter(x => x !== k) : cur.concat(k)) : [k];
+    main.querySelectorAll('[data-opt]').forEach(b => b.setAttribute('aria-pressed', state.picks[state.step].includes(+b.dataset.opt)));
+    const r = $('#react');
+    if (r && state.picks[state.step].includes(k)) r.textContent = s.name ? (s.options[k] === 'Something else' ? 'Thank you. Whatever it is, it makes sense to feel it.' : '"' + s.options[k] + '" makes sense. Thank you for naming it.') : PRAISE[(state.step + k) % PRAISE.length];
+    return;
+  }
+  if (d.copy) { try { await navigator.clipboard.writeText(d.copy); toast('Copied. Paste it in your chat.'); } catch (x) { toast('Copy not allowed here. Type it out instead.'); } return; }
+  if (el.id === 'tstart') {
+    const s = t.steps[state.step]; let left = s.seconds; el.disabled = true; el.textContent = 'Timer running';
+    state.tick = setInterval(() => { left--; const c = $('#clock'); if (c) c.textContent = fmt(Math.max(left, 0)); if (left <= 0) { clearInterval(state.tick); el.textContent = 'Time is up. Well done.'; } }, 1000); return;
+  }
+  if (el.id === 'next' && t) {
+    const s = t.steps[state.step];
+    if (s.saveKey) { const picks = (state.picks[state.step] || []).map(k => s.options[k]); store.set(s.saveKey, Array.from(new Set(store.get(s.saveKey, []).concat(picks)))); }
+    if (state.step < t.steps.length - 1) { state.step++; return render(); }
+    return go('checkout');
+  }
+  if (el.id === 'prev') { state.step--; return render(); }
+  if (el.id === 'addrem') { const r = store.get('reminders', []); const used = r.map(x => x.day); const free = DAY.find(x => x[0] !== 'daily' && !used.includes(x[0])); r.push({ day: free ? free[0] : 'SU', time: '21:00', animal: 'Kancil' }); setRems(r); return; }
+  if (d.del !== undefined) { const r = store.get('reminders', []); r.splice(+d.del, 1); setRems(r, true); return; }
+  if (el.id === 'ics') {
+    try { await downloads.save({ filename: 'sarang-reminders.ics', data: L.buildIcs(store.get('reminders', []), APP_URL) }); toast('Open the file to add it to your calendar'); } catch (x) { toast('Not saved. Try the Google Calendar links.'); }
+    return;
+  }
+  if (el.id === 'planclear') {
+    if (!el.dataset.sure) { el.dataset.sure = '1'; el.textContent = 'Tap again to clear your whole plan'; return; }
+    store.set('plan', {}); toast('Safety plan cleared'); return render();
+  }
+  if (el.id === 'clear') { $('#clearask').hidden = false; return; }
+  if (el.id === 'clearyes') { store.clearAll(); toast('Cleared'); return render(); }
+});
+
+function setRems(r, force) {
+  const v = L.validateReminders(r), err = $('#remerr');
+  if (!v.ok && !force) { err.hidden = false; err.textContent = v.error; return false; }
+  if (!store.set('reminders', r)) { err.hidden = false; err.textContent = "This browser can't save tricky times. Try the Google Calendar link instead."; }
+  render(); return true;
+}
+function armSleep() { clearTimeout(sleepTimer); const m = store.get('sleep', 0); if (m && A.playing().length) sleepTimer = setTimeout(() => { A.stopAll(10); setTimeout(updateChip, 10500); }, m * 60000); }
+main.addEventListener('input', e => {
+  if (e.target.id === 'vol') A.setVolume(+e.target.value);
+  const k = e.target.dataset.plan;
+  if (k) {
+    const p = store.get('plan', {}); p[k] = e.target.value;
+    const ok = store.set('plan', p), s = $('#plansaved');
+    if (s) s.textContent = ok ? 'Saved on this phone.' : "This browser can't save your plan. Write it down or take a screenshot.";
+  }
+});
+main.addEventListener('change', e => {
+  const d = e.target.dataset; if (d.r === undefined) return;
+  const r = store.get('reminders', []); const before = JSON.stringify(r);
+  r[+d.r][d.k] = e.target.value;
+  if (!setRems(r)) { const err = $('#remerr'); const msg = err.textContent; render(); const e2 = $('#remerr'); e2.hidden = false; e2.textContent = msg; void before; }
+});
+
+document.body.addEventListener('click', e => { const g = e.target.closest('[data-top]'); if (g) go(g.dataset.top); if (e.target.id === 'chipstop') { stopSession(true); A.stopAll(1); setTimeout(() => { updateChip(); if (location.hash === '#sounds' || location.hash.startsWith('#listen-')) render(); }, 1100); } });
+$('#helpbar').innerHTML = '<p id="chip" class="chip" hidden><span></span><button data-top="sounds">Open</button><button id="chipstop">Stop</button></p><div><button class="btn warn" data-top="help">Need urgent help?</button><button class="btn" data-top="talk">Talk to someone</button></div>';
+$('header').innerHTML = `<a class="brand" href="#home">${ICON.leaf}Sarang</a><button class="icon-btn" data-top="toolkit" aria-label="My toolkit">${ICON.star}</button><button class="icon-btn" data-top="prefs" aria-label="Settings">${ICON.gear}</button>`;
+
+if (!store.get('welcomed', false)) {
+  const o = document.createElement('div'); o.className = 'overlay';
+  o.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-labelledby="wt"><div class="hero" style="--c:var(--leafbg);width:120px;height:120px">${byId('turtle').svg}</div>
+  <h1 id="wt" class="center">Welcome to Sarang</h1><p class="center">A quiet place for hard moments.</p>
+  <p class="small">Sarang is a self-help tool for ages 13 and up. It is not therapy, diagnosis or emergency care. Sarang doesn't collect what you do here.</p>
+  <p class="small">If you are in danger, call 999.</p><p class="small">Read the <a href="#privacy" data-wl>privacy</a> and <a href="#terms" data-wl>terms</a>.</p><button class="btn primary" id="okw">I understand</button></div>`;
+  document.body.appendChild(o);
+  o.addEventListener('click', e => { if (e.target.closest('[data-wl]')) o.remove(); });
+  o.querySelector('#okw').addEventListener('click', () => { store.set('welcomed', true); o.remove(); });
+}
+window.addEventListener('hashchange', render);
+render();
+}
+
+</script>
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude/i.test(location.hostname)) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
