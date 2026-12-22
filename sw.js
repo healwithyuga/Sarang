@@ -1,5 +1,5 @@
 // Sarang offline cache. Bump VERSION when files change.
-const VERSION = 'sarang-v5';
+const VERSION = 'sarang-v6';
 const CORE = ['./', './index.html', './manifest.json', './icons/icon-192.png', './icons/icon-512.png'];
 const AUDIO = ['./canopy-english.mp3', './pmr-english.mp3'];
 self.addEventListener('install', e => {
